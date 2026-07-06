@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Update Delivery Location</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<script th:src="@{/js/script.js}"></script>
+
+<nav class="navbar">
+    <div class="logo">Sweet Crumbs Bakery</div>
+    <div>
+        <a href="/admin-dashboard">Dashboard</a>
+        <a href="/orders/list">Orders</a>
+        <a href="/orders/list">Orders</a>
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a>
+    </div>
+</nav>
+
+<div class="form-container live-location-admin">
+    <h2>Update Live Delivery Location</h2>
+
+    <div th:if="${order == null}" class="error-message">
+        Order not found.
+    </div>
+
+    <div th:if="${order != null}">
+        <div class="invoice-summary-box">
+            <p><strong>Order ID:</strong> <span th:text="${order.orderId}"></span></p>
+            <p><strong>Customer:</strong> <span th:text="${order.customerName}"></span></p>
+            <p><strong>Item:</strong> <span th:text="${order.cakeName}"></span></p>
+            <p><strong>Status:</strong> <span class="status-pill" th:text="${order.status}"></span></p>
+        </div>
+
+        <form th:action="@{/orders/location}" method="post" class="location-form">
+            <input type="hidden" name="orderId" th:value="${order.orderId}">
+
+            <label>Delivery Latitude</label>
+            <input type="text" name="deliveryLatitude" th:value="${order.deliveryLatitude}" placeholder="Example: 6.9271" required>
+
+            <label>Delivery Longitude</label>
+            <input type="text" name="deliveryLongitude" th:value="${order.deliveryLongitude}" placeholder="Example: 79.8612" required>
+
+            <label>Location Note</label>
+            <input type="text" name="deliveryLocationNote" th:value="${order.deliveryLocationNote}" placeholder="Example: Driver near Colombo city">
+
+            <button type="button" class="secondary-btn" onclick="fillMyLocation()">Use My Current Location</button>
+            <button type="submit" class="primary-btn">Save Live Location</button>
+            <a href="/orders/list" class="secondary-btn">Back</a>
+        </form>
+
+        <div class="tracking-card" th:if="${order.hasLiveDeliveryLocation()}">
+            <h3>Current Saved Location</h3>
+            <p><strong>Last Updated:</strong> <span th:text="${order.deliveryLocationUpdatedAt}"></span></p>
+            <iframe class="delivery-map-frame" th:src="${order.mapEmbedUrl}" loading="lazy"></iframe>
+        </div>
+    </div>
+</div>
+
+<script>
+function fillMyLocation() {
+    if (!navigator.geolocation) {
+        alert('Geolocation is not supported in this browser.');
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(function(position) {
+        document.querySelector('input[name="deliveryLatitude"]').value = position.coords.latitude.toFixed(6);
+        document.querySelector('input[name="deliveryLongitude"]').value = position.coords.longitude.toFixed(6);
+        document.querySelector('input[name="deliveryLocationNote"]').value = 'Updated from browser GPS';
+    }, function() {
+        alert('Cannot read location. Allow location permission or type latitude and longitude manually.');
+    });
+}
+</script>
+
+<footer class="site-footer">
+    <div class="footer-bottom">
+        <span>©2026 Sweet Crumbs Bakery</span>
+        <a href="#">Site by WD 87</a>
+    </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Verify OTP - Sweet Crumbs Bakery</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body class="login-body">
+
+<div class="login-container">
+    <div class="login-card forgot-card">
+        <h1>Verify OTP</h1>
+        <p class="otp-note" th:if="${message}" th:text="${message}"></p>
+        <p>Enter the 6-digit OTP code sent to your email.</p>
+
+        <form th:action="@{/verify-otp}" method="post">
+            <input type="text" name="otp" placeholder="Enter 6-digit OTP" maxlength="6" pattern="[0-9]{6}" required>
+            <button type="submit">Verify OTP</button>
+        </form>
+
+        <p class="error-text" th:if="${error}" th:text="${error}"></p>
+
+        <p class="form-text small-login-links">
+            <a href="/forgot-password">Send OTP again</a>
+        </p>
+    </div>
+</div>
+
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+NOT1782941071306,Nimnadi Punchihewa,ORD1001,Your cart order has been placed successfully.,2026-07-02 02:54,Unread
+NOT1782941085188,Nimnadi Punchihewa,ORD1001,Your order was cancelled.,2026-07-02 02:54,Unread
+NOT1782941085190,ADMIN,ORD1001,Customer Nimnadi Punchihewa cancelled order ORD1001.,2026-07-02 02:54,Unread
+NOT1782994161001,Nimnadi Punchihewa,ORD1001,Your order has been placed successfully.,2026-07-02 17:39,Unread
+NOT1782994199166,Nimnadi Punchihewa,ORD1001,Your order status changed to Preparing.,2026-07-02 17:39,Unread
+NOT1782994204565,Nimnadi Punchihewa,ORD1001,Your order was assigned to driver Kasun Perera.,2026-07-02 17:40,Unread
+NOT1782994385602,Nimnadi Punchihewa,ORD1002,Your cart order has been placed successfully.,2026-07-02 17:43,Unread
+NOT1782994397570,Nimnadi Punchihewa,ORD1002,Your order was cancelled.,2026-07-02 17:43,Unread
+NOT1782994397572,ADMIN,ORD1002,Customer Nimnadi Punchihewa cancelled order ORD1002.,2026-07-02 17:43,Unread
+NOT1783003826284,Nimnadi Punchihewa,ORD1003,Your cart order has been placed successfully.,2026-07-02 20:20,Unread
+NOT1783003922427,Nimnadi Punchihewa,ORD1003,Your order status changed to Ready.,2026-07-02 20:22,Unread
+NOT1783003925583,Nimnadi Punchihewa,ORD1003,Your order was assigned to driver Kasun Perera.,2026-07-02 20:22,Unread

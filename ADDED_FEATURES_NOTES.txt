@@ -1,0 +1,168 @@
+Added features in this version:
+
+1. Payment Management
+- New package: com.example.bakeryproject.payment
+- New pages: /payments/new, /payments/list, /payments/invoice/{paymentId}
+- File storage: src/main/resources/data/payments.txt
+- Payment methods: Cash On Delivery, Card, Bank Transfer
+- Payment status: Pending, Paid, Failed
+- Admin can filter and update payments.
+
+2. Offer Management
+- New package: com.example.bakeryproject.offer
+- New pages: /offers/list, /offers/add, /offers/edit/{id}, /offers/active
+- File storage: src/main/resources/data/offers.txt
+- Active offers are calculated using start date, end date, and status.
+- Best active offer is automatically applied on payment page.
+
+3. Invoice Page
+- After confirming payment, customer/admin can open printable invoice.
+- Invoice shows order, customer, item, quantity, original total, discount, final amount, payment method, and payment status.
+
+4. Admin Dashboard Statistics
+- Added payment count, active offer count, and total paid income cards.
+- Added Payment Management and Offer Management cards to admin dashboard.
+
+5. Search / Filter
+- Payment list has keyword search and status filter.
+- Offer list uses existing table search JavaScript.
+- Order list links to payment page.
+
+Important routes for viva/demo:
+- Admin dashboard: /admin/dashboard
+- Payments: /payments/list
+- Offers: /offers/list
+- Customer active offers: /offers/active
+- Customer orders: /orders/my-orders
+
+ORDER TRACKING SYSTEM ADDED
+---------------------------
+New customer feature:
+- Customers can open /orders/track to track their orders.
+- Customers can search by Order ID or click Track from My Orders.
+- The tracking page shows a visual progress bar and step-by-step order stages.
+
+Tracking stages:
+1. Pending
+2. Confirmed
+3. Preparing
+4. Out for Delivery
+5. Delivered
+
+Admin feature:
+- Admin can update order tracking status from Order List > Update Tracking.
+- Added extra status options: Confirmed and Out for Delivery.
+- Cancelled status is also supported.
+
+Updated files:
+- Order.java: added tracking helper methods.
+- OrderService.java: added tracking status lists.
+- OrderController.java: added /orders/track and /orders/track/{id} routes.
+- order-tracking.html: new customer order tracking page.
+- customer-order-status.html: added Track buttons.
+- admin-update-status.html: upgraded status dropdown.
+- customer-home.html: added Track My Order card.
+- style.css: added tracking progress bar and tracking timeline styles.
+
+================ LIVE DELIVERY LOCATION TRACKING ADDED ================
+
+New feature added: Live Delivery Tracking Location
+
+Customer side:
+- /orders/live-track/{orderId}
+- Customer can open a live map for their own order.
+- Page shows order status, location note, last updated time and Google map.
+- Page automatically checks for updated location every 15 seconds using JavaScript fetch.
+
+Admin side:
+- /orders/location/{orderId}
+- Admin can update delivery latitude and longitude.
+- Admin can type a note like "Driver near Colombo city".
+- Admin can click "Use My Current Location" to fill GPS location from browser permission.
+- Saving location automatically changes suitable orders to "Out for Delivery".
+
+Backend API:
+- /orders/live-location/{orderId}
+- Returns latest delivery location data as JSON for the live tracking page.
+
+Updated files:
+- Order.java
+- OrderService.java
+- OrderController.java
+- order-list.html
+- order-tracking.html
+- customer-order-status.html
+- admin-update-location.html
+- live-delivery-tracking.html
+- style.css
+
+Important viva explanation:
+This is a simulated live delivery tracking system. In a real business system, a driver mobile app would send GPS updates. In this project, the admin/driver updates latitude and longitude through the web page, and the customer page refreshes the map automatically.
+
+=== New Features Added by ChatGPT ===
+1. Driver Management
+   - New driver model, service, controller, data file, driver login, driver dashboard.
+   - Admin can add/edit/delete drivers.
+   - Sample driver logins:
+     username: driver1 password: 1234
+     username: driver2 password: 1234
+
+2. Assign Driver to Order
+   - Admin order list now has driver assignment dropdown.
+   - Assigned driver name is shown to customer in My Orders.
+
+3. Driver Live Location Update
+   - Drivers can login and update latitude/longitude for assigned orders.
+   - Customer live map uses the updated delivery coordinates.
+
+4. Delivery Address Details
+   - Place Order page now collects address, city, phone number, and special delivery note.
+   - These fields are saved inside orders.txt.
+
+5. Stock / Inventory Control
+   - Item quantity is now checked before placing an order.
+   - Stock is reduced automatically after successful order placement.
+   - Admin dashboard shows low stock alerts for items below 5 quantity.
+
+6. Order Cancellation Rules
+   - Customers can cancel only when status is Pending or Confirmed.
+   - Preparing, Out for Delivery, Delivered, and Cancelled orders cannot be cancelled by customer.
+
+7. Customer Notifications
+   - Notifications are created for order placement, status update, driver assignment, payment save, and cancellation.
+   - Customer can view /notifications/my.
+   - Admin can view /notifications/list.
+
+8. Coupon Code / Offer Code
+   - Payment page accepts coupon code / offer ID.
+   - Example: use active offer ID like OFF1001 or offer name without spaces.
+
+9. Invoice Print / Download
+   - Invoice page includes print button. Browser print can save as PDF.
+
+10. Admin Sales Report
+   - Admin can open /reports/sales.
+   - Shows total orders, today orders, pending, delivered, cancelled, total paid income, and most sold item.
+
+11. Product Rating
+   - Customer can rate delivered products from /ratings/add.
+   - Ratings are stored in product_ratings.txt and shown at /ratings/list.
+
+12. Search and Filter Improvements
+   - Existing table search is kept.
+   - Payment list already supports search by keyword and status.
+   - Order list now has search plus driver/status/address details.
+
+Important: Maven wrapper could not be fully run inside this environment because it tried to download Maven from the internet. Java syntax was checked with local compilation stubs for Spring/Jakarta annotations.
+
+LATEST ADDED FEATURES
+- Customer order history now shows payment status, delivery fee, item total, and Order Again button.
+- Reorder feature creates a new order from an old customer order and checks stock before placing.
+- Customer cancellation is now a request workflow: customer requests cancel, admin approves or rejects.
+- Admin order list now has status filtering and cancel request approval controls.
+- Delivery fee calculation added by city: Colombo Rs.300, Kaduwela Rs.400, Homagama Rs.500, other areas Rs.600.
+- Payment and invoice now show item total, delivery fee, original amount, offer used, and discount.
+- Offer usage tracking added in admin Offer Management: used count and total discount given.
+- Admin dashboard now shows low stock and out-of-stock counts with low stock alerts.
+- Out-of-stock products are blocked in item pages, category pages, cart add, and order form.
+- Driver dashboard now has Picked Up, Out for Delivery, and Delivered status buttons.

@@ -1,0 +1,18 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head><title>Driver Management</title><link rel="stylesheet" th:href="@{/css/style.css}"></head><body>
+<nav class="navbar"><div class="logo">Sweet Crumbs Bakery</div><div><a href="/admin/dashboard">Dashboard</a><a href="/orders/list">Orders</a><a href="/drivers/new">Add Driver</a><div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a></div></nav>
+<div class="table-container"><h2>Driver Management</h2><a class="action-btn edit" href="/drivers/new">+ Add Driver</a><input type="text" id="tableSearch" placeholder="Search driver..." class="search-box"><table><tr><th>ID</th><th>Name</th><th>Phone</th><th>Vehicle</th><th>Username</th><th>Status</th><th>Action</th></tr><tr th:each="driver:${drivers}"><td th:text="${driver.driverId}"></td><td th:text="${driver.name}"></td><td th:text="${driver.phone}"></td><td th:text="${driver.vehicleNumber}"></td><td th:text="${driver.username}"></td><td th:text="${driver.status}"></td><td><a class="action-btn edit" th:href="@{/drivers/edit/{id}(id=${driver.driverId})}">Edit</a> <a class="action-btn delete" th:href="@{/drivers/delete/{id}(id=${driver.driverId})}" onclick="return confirm('Delete this driver?')">Delete</a></td></tr></table></div><script th:src="@{/js/script.js}"></script></body></html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Order Tracking</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<script th:src="@{/js/script.js}"></script>
+
+<nav class="shop-navbar">
+    <div class="shop-logo">Sweet Crumbs</div>
+    <div class="shop-menu">
+        <a href="/customer-home">Home</a>
+        <a href="/items">Items</a>
+        <a href="/orders/my-orders">My Orders</a>
+        <a href="/orders/track">Track Order</a>
+        <a class="cart-nav-btn" href="/cart">
+            <span class="cart-icon">🛒</span>
+            Cart
+            <span class="cart-count" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
+        </a>
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a>
+    </div>
+</nav>
+
+<div class="table-container order-tracking-page">
+    <h2>Track Your Order</h2>
+    <p class="tracking-help">Enter your Order ID or choose one of your orders below to see the current progress.</p>
+
+    <form class="status-search-form" th:action="@{/orders/track}" method="get">
+        <input type="text" name="orderId" placeholder="Example: ORD1001">
+        <button type="submit">Track Order</button>
+    </form>
+
+    <div th:if="${error}" class="status-message error-box" th:text="${error}"></div>
+
+    <div th:if="${trackedOrder != null}" class="tracking-card">
+        <div class="tracking-header">
+            <div>
+                <p class="small-title dark-title">Order Tracking</p>
+                <h3 th:text="${trackedOrder.cakeName}">Item Name</h3>
+                <p><strong>Order ID:</strong> <span th:text="${trackedOrder.orderId}"></span></p>
+                <p><strong>Order Date:</strong> <span th:text="${trackedOrder.orderDate}"></span></p>
+                <p><strong>Total:</strong> Rs. <span th:text="${trackedOrder.totalPrice}"></span></p>
+            </div>
+            <div class="tracking-status-box">
+                <span class="status-pill" th:text="${trackedOrder.status}">Pending</span>
+                <p th:text="${trackedOrder.trackingMessage}">Tracking message</p>
+            </div>
+        </div>
+
+        <div class="tracking-progress">
+            <div class="tracking-progress-fill" th:style="'width:' + ${trackedOrder.trackingPercent} + '%'"></div>
+        </div>
+
+        <div class="tracking-steps">
+            <div th:each="step : ${trackingSteps}"
+                 th:classappend="${trackedOrder.isTrackingDone(step)} ? ' done' : ''"
+                 class="tracking-step">
+                <span class="step-dot">✓</span>
+                <span th:text="${step}">Step</span>
+            </div>
+        </div>
+
+        <div class="live-location-shortcut">
+            <a th:href="@{/orders/live-track/{id}(id=${trackedOrder.orderId})}" class="primary-btn">Open Live Delivery Map</a>
+        </div>
+
+        <div th:if="${trackedOrder.status == 'Cancelled'}" class="status-message error-box">
+            This order was cancelled. Please contact Sweet Crumbs Bakery for more details.
+        </div>
+    </div>
+
+    <h3 class="status-subtitle">My Recent Orders</h3>
+    <div th:if="${#lists.isEmpty(orders)}" class="status-message">You have not placed any orders yet.</div>
+
+    <table th:if="${!#lists.isEmpty(orders)}">
+        <tr>
+            <th>Order ID</th>
+            <th>Item</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+        <tr th:each="order : ${orders}">
+            <td th:text="${order.orderId}"></td>
+            <td th:text="${order.cakeName}"></td>
+            <td th:text="${order.totalPrice}"></td>
+            <td><span class="status-pill" th:text="${order.status}"></span></td>
+            <td><a th:href="@{/orders/track/{id}(id=${order.orderId})}" class="action-btn edit">Track</a></td>
+        </tr>
+    </table>
+</div>
+
+<footer class="site-footer">
+    <div class="footer-main">
+        <div class="footer-column footer-brand">
+            <p>Sweet Crumbs Bakery</p>
+            <p>Negombo, Sri Lanka</p>
+            <p>Contact Us / +94 70 000 0000</p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <span>©2026 Sweet Crumbs Bakery</span>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Site by WD 87</a>
+    </div>
+</footer>
+
+</body>
+</html>
