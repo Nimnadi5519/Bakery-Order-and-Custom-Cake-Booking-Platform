@@ -9,12 +9,28 @@
 
 <div class="form-container">
     <h2>Edit Savoury</h2>
-    <form th:action="@{/savouries/update}" th:object="${savoury}" method="post">
+    <form th:action="@{/savouries/update}" th:object="${savoury}" method="post" enctype="multipart/form-data">
         <input type="text" th:field="*{savouryId}" readonly>
         <input type="text" th:field="*{savouryName}" placeholder="Savoury Name" required>
-        <input type="text" th:field="*{category}" placeholder="Category" required>
+        <select th:field="*{category}" required>
+            <option value="Rolls">Rolls</option>
+            <option value="Pastries">Pastries</option>
+            <option value="Buns">Buns</option>
+            <option value="Patties">Patties</option>
+            <option value="Sandwiches">Sandwiches</option>
+            <option value="Other">Other</option>
+        </select>
         <input type="number" step="0.01" th:field="*{price}" placeholder="Price" required>
         <input type="number" th:field="*{quantity}" placeholder="Quantity" min="0" required>
+        <label class="file-upload-label">Item Picture
+            <input type="file" name="imageFile" accept="image/*">
+        </label>
+        <input type="hidden" th:field="*{imagePath}">
+        <div class="current-image-preview" th:if="*{imagePath != null and !#strings.isEmpty(imagePath)}">
+            <p>Current picture:</p>
+            <img th:src="@{${savoury.imagePath}}" alt="Current item picture">
+        </div>
+
         <button type="submit">Update Savoury</button>
     </form>
 </div>

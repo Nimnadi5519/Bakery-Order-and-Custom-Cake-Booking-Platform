@@ -3,6 +3,9 @@ package com.example.bakeryproject;
 import com.example.bakeryproject.admin.AdminService;
 import com.example.bakeryproject.customer.Customer;
 import com.example.bakeryproject.customer.CustomerService;
+import com.example.bakeryproject.product.CakeService;
+import com.example.bakeryproject.product.SavouryService;
+import com.example.bakeryproject.product.SweetService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,14 +16,24 @@ public class AuthController {
 
     private final AdminService adminService;
     private final CustomerService customerService;
+    private final CakeService cakeService;
+    private final SavouryService savouryService;
+    private final SweetService sweetService;
 
-    public AuthController(AdminService adminService, CustomerService customerService) {
+    public AuthController(AdminService adminService, CustomerService customerService,
+                          CakeService cakeService, SavouryService savouryService, SweetService sweetService) {
         this.adminService = adminService;
         this.customerService = customerService;
+        this.cakeService = cakeService;
+        this.savouryService = savouryService;
+        this.sweetService = sweetService;
     }
 
     @GetMapping({"/", "/home", "/index"})
-    public String publicHome() {
+    public String publicHome(Model model) {
+        model.addAttribute("cakes", cakeService.getAllCakes());
+        model.addAttribute("savouries", savouryService.getAllSavouries());
+        model.addAttribute("sweets", sweetService.getAllSweets());
         return "index";
     }
 
@@ -55,7 +68,7 @@ public class AuthController {
             session.setAttribute("customerId", customer.getId());
             session.setAttribute("customerName", customer.getName());
 
-            return "redirect:/products/list";
+            return "redirect:/customer-home";
         }
 
         model.addAttribute("error", "Invalid customer username or password");

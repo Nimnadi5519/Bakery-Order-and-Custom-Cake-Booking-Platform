@@ -11,16 +11,39 @@
     <div class="shop-menu">
         <a th:if="${session.role == 'ADMIN'}" href="/admin/dashboard">Dashboard</a>
         <a th:if="${session.role == 'CUSTOMER'}" href="/customer-home">Home</a>
+        <a th:if="${session.role == null}" href="/">Home</a>
         <a href="/items">Items</a>
         <a href="/products/list">Cakes</a>
         <a href="/savouries/list">Savouries</a>
-        <a th:if="${session.role == 'CUSTOMER'}" href="/orders/my-status">Order Status</a>
+        <a href="/sweets/list">Sweets</a>
+        <a th:if="${session.role == 'CUSTOMER'}" href="/custom-bookings/new">Custom Cake</a>
+        <a th:if="${session.role == 'CUSTOMER'}" href="/orders/my-orders">My Orders</a>
+        <a th:if="${session.role == 'CUSTOMER'}" href="/reviews/add">Reviews</a>
+        <a th:if="${session.role == 'ADMIN'}" href="/custom-bookings/list">Bookings</a>
+        <a th:if="${session.role == 'ADMIN'}" href="/reviews/admin">Reviews</a>
         <a th:if="${session.role == 'CUSTOMER'}" class="cart-nav-btn" href="/cart">
             <span class="cart-icon">🛒</span>
             Cart
             <span class="cart-count" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
         </a>
-        <a href="/logout">Logout</a>
+        <a th:if="${session.role == null}" href="/customers/register">Register</a>
+        <a th:if="${session.role == null}" href="/login" class="login-nav-btn">Login</a>
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role == 'ADMIN'}" href="/logout">Logout</a>
     </div>
 </nav>
 
@@ -29,10 +52,25 @@
         <p class="small-title">Fresh • Crispy • Handmade</p>
         <h1>Fresh Savouries For Every Craving</h1>
         <p>Choose rolls, pastries, buns, patties, and other bakery savouries.</p>
-        <div class="hero-buttons">
-            <a href="/items" class="primary-btn">All Items</a>
-            <a th:if="${session.role == 'ADMIN'}" href="/savouries/add" class="secondary-btn">Add New Savoury</a>
+        <div class="hero-buttons" th:if="${session.role == 'ADMIN'}">
+            <a href="/savouries/add" class="primary-btn">Add New Savoury</a>
         </div>
+    </div>
+</section>
+<section class="moving-items-strip" aria-label="Bakery item animation">
+    <div class="moving-track">
+        <span>🎂 Birthday Cakes</span>
+        <span>🍫 Chocolate Cakes</span>
+        <span>🍩 Donuts</span>
+        <span>✨ Custom Cakes</span>
+        <span>🍓 Strawberry Cakes</span>
+        <span>🥐 Savouries</span>
+        <span>🍪 Sweets</span>
+        <span>🎂 Birthday Cakes</span>
+        <span>🍫 Chocolate Cakes</span>
+        <span>🍩 Donuts</span>
+        <span>✨ Custom Cakes</span>
+        <span>🥐 Savouries</span>
     </div>
 </section>
 
@@ -48,7 +86,8 @@
     <div class="product-grid">
         <div class="product-card" th:each="savoury : ${savouries}">
             <div class="product-image savoury-card-icon">
-                <span style="font-size: 76px;">🥐</span>
+                <img th:if="${savoury.imagePath != null and !#strings.isEmpty(savoury.imagePath)}" th:src="@{${savoury.imagePath}}" alt="Savoury Image">
+                <span th:unless="${savoury.imagePath != null and !#strings.isEmpty(savoury.imagePath)}" style="font-size: 76px;">🥐</span>
             </div>
             <div class="product-info">
                 <h3 th:text="${savoury.savouryName}">Chicken Roll</h3>
@@ -56,9 +95,12 @@
                 <div class="price-row">
                     <strong>Rs. <span th:text="${savoury.price}">180</span></strong>
                 </div>
+                <p class="stock-status" th:if="${savoury.quantity > 0}">Stock: <span th:text="${savoury.quantity}">0</span></p>
+
                 <div class="product-actions">
-                    <a th:href="@{/cart/add-savoury/{id}(id=${savoury.savouryId})}" class="cart-add-btn">Add To Cart</a>
-                    <a href="/orders/place" class="order-btn">Order Now</a>
+                    <a th:if="${session.role == 'CUSTOMER' and savoury.quantity > 0}" th:href="@{/cart/add-savoury/{id}(id=${savoury.savouryId})}" class="cart-add-btn">Add To Cart</a>
+                    <span th:if="${session.role == 'CUSTOMER' and savoury.quantity <= 0}" class="cart-add-btn disabled-btn">Out of Stock</span>
+                    <a th:if="${session.role == 'CUSTOMER' and savoury.quantity > 0}" th:href="@{/orders/place(itemName=${savoury.savouryName})}" class="order-btn">Order Now</a>
                     <a th:if="${session.role == 'ADMIN'}" th:href="@{/savouries/edit/{id}(id=${savoury.savouryId})}" class="edit-small">Edit</a>
                     <a th:if="${session.role == 'ADMIN'}" th:href="@{/savouries/delete/{id}(id=${savoury.savouryId})}" class="delete-small delete">Delete</a>
                 </div>

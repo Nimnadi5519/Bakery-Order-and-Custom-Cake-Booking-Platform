@@ -11,7 +11,22 @@
     <div class="shop-menu">
         <a href="/admin/dashboard">Dashboard</a>
         <a href="/reviews/list">Public Reviews</a>
-        <a href="/logout">Logout</a>
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a>
     </div>
 </nav>
 

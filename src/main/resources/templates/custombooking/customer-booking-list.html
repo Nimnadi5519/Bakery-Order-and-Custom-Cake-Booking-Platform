@@ -11,16 +11,29 @@
     <div class="shop-menu">
         <a href="/customer-home">Home</a>
         <a href="/products/list">Cakes</a>
-        <a href="/orders/place">Order</a>
-        <a href="/orders/my-status">Order Status</a>
+        <a href="/orders/my-orders">My Orders</a>
         <a href="/custom-bookings/new">New Booking</a>
-        <a href="/my-bookings">My Bookings</a>
         <a th:if="${session.role == 'CUSTOMER'}" class="cart-nav-btn" href="/cart">
             <span class="cart-icon">🛒</span>
             Cart
             <span class="cart-count" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
         </a>
-        <a href="/logout">Logout</a>
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a>
     </div>
 </nav>
 
@@ -36,7 +49,7 @@
     </div>
 </section>
 
-<div class="table-container">
+<div class="table-container wide-bookings-container">
     <h2>My Bookings</h2>
     <input type="text" id="tableSearch" placeholder="Search your bookings..." class="search-box">
 
@@ -46,31 +59,38 @@
         <a href="/custom-bookings/new" class="primary-btn">Book a Custom Cake</a>
     </div>
 
-    <table th:if="${!#lists.isEmpty(bookings)}">
+    <table th:if="${!#lists.isEmpty(bookings)}" class="customer-custom-bookings-table compact-customer-custom-table">
         <tr>
+            <th>Date</th>
             <th>Booking ID</th>
             <th>Size</th>
-            <th>Flavor</th>
-            <th>Design</th>
-            <th>Required Date</th>
+            <th>Flavour</th>
+            <th>Description</th>
+            <th>Total</th>
+            <th>Tracking</th>
+            <th>Driver</th>
+            <th>Live Map</th>
             <th>Status</th>
             <th>Action</th>
         </tr>
 
         <tr th:each="booking : ${bookings}">
+            <td th:text="${booking.date}"></td>
             <td th:text="${booking.bookingId}"></td>
             <td th:text="${booking.cakeSize}"></td>
             <td th:text="${booking.cakeFlavor}"></td>
             <td th:text="${booking.designDescription}"></td>
-            <td th:text="${booking.date}"></td>
+            <td th:text="${booking.totalPrice > 0 ? 'Rs. ' + #numbers.formatDecimal(booking.totalPrice + booking.deliveryFee, 1, 2) : ''}"></td>
+            <td><a th:href="@{/custom-bookings/track/{id}(id=${booking.bookingId})}" class="action-btn edit">Track</a></td>
+            <td>Not assigned yet</td>
+            <td><a th:if="${booking.hasDeliveryLocation()}" th:href="${booking.googleMapsUrl}" target="_blank" class="action-btn edit">Live Map</a><span th:unless="${booking.hasDeliveryLocation()}">-</span></td>
+            <td><span class="status-pill" th:text="${booking.status}"></span></td>
             <td>
-                <span class="status-pill" th:text="${booking.status}"></span>
-            </td>
-            <td>
-                <a th:href="@{/custom-bookings/edit/{id}(id=${booking.bookingId})}" class="action-btn edit">Edit</a>
-                <a th:href="@{/custom-bookings/delete/{id}(id=${booking.bookingId})}"
-                   class="action-btn delete"
-                   onclick="return confirm('Are you sure you want to delete this booking?');">Delete</a>
+                <div th:if="${booking.status != null and booking.status.equalsIgnoreCase('Pending')}">
+                    <a th:href="@{/custom-bookings/edit/{id}(id=${booking.bookingId})}" class="action-btn edit">Edit</a>
+                    <a th:href="@{/custom-bookings/delete/{id}(id=${booking.bookingId})}" class="action-btn delete">Delete</a>
+                </div>
+                <span class="locked-action" th:unless="${booking.status != null and booking.status.equalsIgnoreCase('Pending')}">Locked</span>
             </td>
         </tr>
     </table>

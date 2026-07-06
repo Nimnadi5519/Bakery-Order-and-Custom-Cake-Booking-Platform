@@ -2,6 +2,7 @@ package com.example.bakeryproject.custombooking;
 
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
+import com.example.bakeryproject.notification.NotificationService;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
@@ -9,9 +10,11 @@ import org.springframework.web.bind.annotation.*;
 public class CustomBookingController {
 
     private final CustomBookingService bookingService;
+    private final NotificationService notificationService;
 
-    public CustomBookingController(CustomBookingService bookingService) {
+    public CustomBookingController(CustomBookingService bookingService, NotificationService notificationService) {
         this.bookingService = bookingService;
+        this.notificationService = notificationService;
     }
 
     private boolean isLoggedIn(HttpSession session) {
@@ -65,6 +68,10 @@ public class CustomBookingController {
         if (isCustomer(session)) {
             booking.setCustomerName(customerName(session));
         }
+
+        double distanceKm = bookingService.calculateDistanceFromCoordinates(booking.getDeliveryLatitude(), booking.getDeliveryLongitude());
+        booking.setDeliveryDistanceKm(distanceKm);
+        booking.setDeliveryFee(bookingService.calculateDeliveryFee(distanceKm));
 
         bookingService.addBooking(booking);
 
@@ -131,7 +138,7 @@ public class CustomBookingController {
         }
 
         if (isAdmin(session)) {
-            bookingService.updateBooking(booking);
+            bookingService.updateAdminBookingStatus(booking);
             return "redirect:/custom-bookings/list";
         }
 
@@ -153,10 +160,65 @@ public class CustomBookingController {
         }
 
         if (bookingService.isOwner(booking, customerName(session))) {
-            bookingService.deleteBooking(id);
+            boolean cancelled = bookingService.cancelBookingAsCustomer(id, customerName(session));
+            if (cancelled) {
+                notificationService.addNotification("ADMIN", id, "Customer " + customerName(session) + " cancelled custom booking " + id + ".");
+            }
         }
 
         return "redirect:/my-bookings";
     }
-}
 
+    @GetMapping({"/custom-bookings/track/{id}", "/custom-booking/track/{id}", "/booking/track/{id}"})
+    public String trackBookingById(@PathVariable String id, Model model, HttpSession session) {
+        if (!isLoggedIn(session)) {
+            return "redirect:/login";
+        }
+        if (isAdmin(session)) {
+            return "redirect:/custom-bookings/list";
+        }
+
+        String customerName = customerName(session);
+        CustomBooking booking = bookingService.findBookingById(id);
+        model.addAttribute("bookings", bookingService.getBookingsByCustomerName(customerName));
+        model.addAttribute("trackingSteps", new String[]{"Pending", "Confirmed", "Preparing", "Out for Delivery", "Completed"});
+
+        if (booking == null) {
+            model.addAttribute("error", "No custom booking found for this Booking ID.");
+        } else if (!bookingService.isOwner(booking, customerName)) {
+            model.addAttribute("error", "This custom booking does not belong to your account.");
+        } else {
+            model.addAttribute("trackedBooking", booking);
+        }
+
+        return "custombooking/booking-tracking";
+    }
+
+    @GetMapping({"/custom-bookings/track", "/custom-booking/track", "/booking/track"})
+    public String trackBookingSearch(@RequestParam(required = false) String bookingId, Model model, HttpSession session) {
+        if (!isLoggedIn(session)) {
+            return "redirect:/login";
+        }
+        if (isAdmin(session)) {
+            return "redirect:/custom-bookings/list";
+        }
+
+        String customerName = customerName(session);
+        model.addAttribute("bookings", bookingService.getBookingsByCustomerName(customerName));
+        model.addAttribute("trackingSteps", new String[]{"Pending", "Confirmed", "Preparing", "Out for Delivery", "Completed"});
+
+        if (bookingId != null && !bookingId.trim().isEmpty()) {
+            CustomBooking booking = bookingService.findBookingById(bookingId.trim());
+            if (booking == null) {
+                model.addAttribute("error", "No custom booking found for this Booking ID.");
+            } else if (!bookingService.isOwner(booking, customerName)) {
+                model.addAttribute("error", "This custom booking does not belong to your account.");
+            } else {
+                model.addAttribute("trackedBooking", booking);
+            }
+        }
+
+        return "custombooking/booking-tracking";
+    }
+
+}

@@ -21,7 +21,12 @@
                 <button type="submit">Customer Login</button>
             </form>
 
+            <p class="success-text" th:if="${success}" th:text="${success}"></p>
             <p class="error-text" th:if="${error}" th:text="${error}"></p>
+
+            <p class="form-text">
+                <a href="/forgot-password">Forgot Password?</a>
+            </p>
 
             <p class="form-text">
                 New customer?

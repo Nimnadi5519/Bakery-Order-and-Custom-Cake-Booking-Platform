@@ -11,7 +11,7 @@
 
     <div class="shop-menu">
         <a href="/" class="active-link">Home</a>
-        <a href="#shop-items">Items</a>
+        <a href="#public-menu">Items</a>
         <a href="#about-shop">About</a>
         <a href="/customers/register">Register</a>
         <a href="/login" class="login-nav-btn">Login</a>
@@ -23,11 +23,6 @@
         <p class="small-title">Welcome To Sweet Crumbs</p>
         <h1>Fresh Cakes For Every Sweet Moment</h1>
         <p>Browse our bakery collection, discover our best selling treats.</p>
-
-        <div class="hero-buttons">
-            <a href="/login" class="primary-btn">Login To Order</a>
-            <a href="/customers/register" class="secondary-btn">Create Account</a>
-        </div>
     </div>
 </section>
 
@@ -55,7 +50,6 @@
 
     <div class="intro-visual">
         <img src="/images/cake-default.jpg" alt="Sweet Crumbs Bakery Cake">
-        <div class="intro-badge">Baked Fresh Daily</div>
     </div>
 </section>
 
@@ -69,36 +63,89 @@
     </div>
 
     <div class="item-showcase-grid">
-        <a href="/login" class="showcase-item">
+        <a class="showcase-item">
             <span class="item-icon">🎂</span>
             <h3>In-store Cakes</h3>
             <p>Beautifully designed cakes, freshly baked to make every party, celebration, and surprise extra special.</p>
         </a>
 
-        <a href="/login" class="showcase-item">
+        <a class="showcase-item">
             <span class="item-icon">🥐</span>
             <h3>Savouries</h3>
             <p>Crispy bites, savory fillings, and freshly baked flavors made to satisfy every craving.</p>
         </a>
 
-        <a href="/login" class="showcase-item">
+        <a class="showcase-item">
             <span class="item-icon">🍰</span>
             <h3>Custom Cakes</h3>
             <p>Send your design idea and book a cake made only for you.</p>
         </a>
 
-        <a href="/login" class="showcase-item">
-            <span class="item-icon">🧁</span>
-            <h3>Cupcakes</h3>
-            <p>Small sweet treats for birthdays, events, and family moments.</p>
+        <a class="showcase-item">
+            <span class="item-icon">🍪</span>
+            <h3>Sweets</h3>
+            <p>Muffins, brownies, cookies, donuts and sweet treats.</p>
         </a>
     </div>
 </section>
+<section id="public-menu" class="products-section public-menu-section">
+    <div class="section-header">
+        <div>
+            <p class="small-title dark-title">Our Menu</p>
+            <h2>Browse Our Cakes, Savouries And Sweets</h2>
+            <p>Login or create an account when you are ready to order.</p>
+        </div>
+        <a href="/login" class="secondary-btn public-order-note">Login To Order</a>
+    </div>
 
+    <h3 class="collection-subtitle">Cake Collection</h3>
+    <div class="product-grid public-product-grid">
+        <div class="product-card" th:each="cake : ${cakes}">
+            <div class="product-image">
+                <img th:if="${cake.imagePath != null and !#strings.isEmpty(cake.imagePath)}" th:src="@{${cake.imagePath}}" alt="Cake Image">
+                <img th:unless="${cake.imagePath != null and !#strings.isEmpty(cake.imagePath)}" th:src="@{/images/cake-default.jpg}" alt="Cake Image">
+            </div>
+            <div class="product-info">
+                <h3 th:text="${cake.cakeName}">Cake</h3>
+                <p class="cake-size-text">1 kg</p>
+                <p th:text="${cake.category}">Category</p>
+                <div class="price-row"><strong>Rs. <span th:text="${cake.price}">0</span></strong></div>
+            </div>
+        </div>
+    </div>
 
+    <h3 class="collection-subtitle">Sweet Items</h3>
+    <div class="product-grid public-product-grid">
+        <div class="product-card" th:each="sweet : ${sweets}">
+            <div class="product-image sweet-card-icon">
+                <img th:if="${sweet.imagePath != null and !#strings.isEmpty(sweet.imagePath)}" th:src="@{${sweet.imagePath}}" alt="Sweet Image">
+                <span th:unless="${sweet.imagePath != null and !#strings.isEmpty(sweet.imagePath)}" style="font-size: 76px;">🍪</span>
+            </div>
+            <div class="product-info">
+                <h3 th:text="${sweet.sweetName}">Sweet</h3>
+                <p th:text="${sweet.category}">Category</p>
+                <div class="price-row"><strong>Rs. <span th:text="${sweet.price}">0</span></strong></div>
+            </div>
+        </div>
+    </div>
+
+    <h3 class="collection-subtitle">Savoury Items</h3>
+    <div class="product-grid public-product-grid">
+        <div class="product-card" th:each="savoury : ${savouries}">
+            <div class="product-image savoury-card-icon">
+                <img th:if="${savoury.imagePath != null and !#strings.isEmpty(savoury.imagePath)}" th:src="@{${savoury.imagePath}}" alt="Savoury Image">
+                <span th:unless="${savoury.imagePath != null and !#strings.isEmpty(savoury.imagePath)}" style="font-size: 76px;">🥐</span>
+            </div>
+            <div class="product-info">
+                <h3 th:text="${savoury.savouryName}">Savoury</h3>
+                <p th:text="${savoury.category}">Category</p>
+                <div class="price-row"><strong>Rs. <span th:text="${savoury.price}">0</span></strong></div>
+            </div>
+        </div>
+    </div>
+</section>
 
 <script th:src="@{/js/script.js}"></script>
-
 
 <!-- Sweet Crumbs Footer -->
 <footer class="site-footer">

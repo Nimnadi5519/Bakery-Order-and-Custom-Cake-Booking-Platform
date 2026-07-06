@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @Controller
 @RequestMapping("/savouries")
@@ -17,10 +18,6 @@ public class SavouryController {
 
     @GetMapping("/list")
     public String showSavouryList(Model model, HttpSession session) {
-        if (session.getAttribute("role") == null) {
-            return "redirect:/";
-        }
-
         model.addAttribute("savouries", savouryService.getAllSavouries());
         return "product/savoury-list";
     }
@@ -36,11 +33,14 @@ public class SavouryController {
     }
 
     @PostMapping("/add")
-    public String addSavoury(@ModelAttribute Savoury savoury, HttpSession session) {
+    public String addSavoury(@ModelAttribute Savoury savoury,
+                             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+                             HttpSession session) {
         if (!"ADMIN".equals(session.getAttribute("role"))) {
             return "redirect:/";
         }
 
+        savoury.setImagePath(ProductImageUtil.saveImage(imageFile, savoury.getSavouryId()));
         savouryService.addSavoury(savoury);
         return "redirect:/savouries/list";
     }
@@ -56,11 +56,16 @@ public class SavouryController {
     }
 
     @PostMapping("/update")
-    public String updateSavoury(@ModelAttribute Savoury savoury, HttpSession session) {
+    public String updateSavoury(@ModelAttribute Savoury savoury,
+                                @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+                                HttpSession session) {
         if (!"ADMIN".equals(session.getAttribute("role"))) {
             return "redirect:/";
         }
 
+        Savoury existingSavoury = savouryService.findSavouryById(savoury.getSavouryId());
+        String newImagePath = ProductImageUtil.saveImage(imageFile, savoury.getSavouryId());
+        savoury.setImagePath(ProductImageUtil.keepExistingWhenNoNewImage(existingSavoury == null ? "" : existingSavoury.getImagePath(), newImagePath));
         savouryService.updateSavoury(savoury);
         return "redirect:/savouries/list";
     }

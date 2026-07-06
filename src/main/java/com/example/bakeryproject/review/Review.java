@@ -79,8 +79,8 @@ public class Review {
             safeRating = 5;
         }
         StringBuilder stars = new StringBuilder();
-        for (int i = 0; i < safeRating; i++) {
-            stars.append("★");
+        for (int i = 1; i <= 5; i++) {
+            stars.append(i <= safeRating ? "★" : "☆");
         }
         return stars.toString();
     }

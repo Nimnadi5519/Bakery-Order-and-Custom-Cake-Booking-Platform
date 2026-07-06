@@ -14,30 +14,40 @@
         <a href="/items">Items</a>
         <a href="/products/list">Cakes</a>
         <a href="/savouries/list">Savouries</a>
-        <a href="/orders/place">Order</a>
-        <a href="/orders/my-status">Order Status</a>
+        <a href="/sweets/list">Sweets</a>
         <a href="/custom-bookings/new">Custom Cake</a>
-        <a href="/my-bookings">My Bookings</a>
-        <a href="/reviews/add">Review</a>
-        <a th:if="${session.role == 'CUSTOMER'}" class="cart-nav-btn" href="/cart">
+        <a href="/orders/my-orders">My Orders</a>
+        <a href="/reviews/add">Reviews</a>
+        <a href="/notifications/my">Notifications</a>
+        <a class="cart-nav-btn" href="/cart">
             <span class="cart-icon">🛒</span>
             Cart
             <span class="cart-count" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
         </a>
-        <a href="/logout">Logout</a>
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a>
     </div>
 </nav>
 
 <section class="shop-hero">
     <div class="shop-hero-content">
         <p class="small-title">Welcome To Sweet Crumbs</p>
-        <h1>Order Fresh Cakes & Savouries Online</h1>
-        <p>View cakes, place orders, book custom cakes, and share your feedback.</p>
-
-        <div class="hero-buttons">
-            <a href="/items" class="primary-btn">Shop Items</a>
-            <a href="/custom-bookings/new" class="secondary-btn">Custom Booking</a>
-        </div>
+        <h1>Order Fresh Cakes, Savouries & Sweets </h1>
+        <p>View bakery items, place orders, book custom cakes, and share your feedback.</p>
     </div>
 </section>
 
@@ -45,7 +55,7 @@
     <div class="intro-copy">
         <p class="small-title dark-title">Our Story</p>
         <h2>Welcome to sweet crumbs bakery made for every celebration.</h2>
-        <p>We create freshly baked cakes, savouries and custom creations made for every celebration and sweet moment. Choose your favourite item, place an order, or book a delicious item in just a few clicks.</p>
+        <p>We create freshly baked cakes, savouries, sweets and custom creations made for every celebration and sweet moment. Choose your favourite item, place an order, or book a delicious item in just a few clicks.</p>
 
         <div class="intro-stats">
             <div>
@@ -64,10 +74,7 @@
     </div>
 
     <div class="intro-visual">
-        <div class="cake-orbit orbit-one">Birthday</div>
-        <div class="cake-orbit orbit-two">Custom</div>
         <img src="/images/cake-default.jpg" alt="Sweet Crumbs Bakery Cake">
-        <div class="intro-badge">Baked Fresh Daily</div>
     </div>
 </section>
 
@@ -83,7 +90,7 @@
         <a href="/products/list" class="showcase-item">
             <span class="item-icon">🎂</span>
             <h3>In-store Cakes</h3>
-            <p>Beautifully designed cakes, freshly baked to make every party, celebration, and surprise extra special.</p>
+            <p>Beautifully designed cakes, freshly baked to make every party, celebration and surprise extra special.</p>
         </a>
 
         <a href="/savouries/list" class="showcase-item">
@@ -98,10 +105,10 @@
             <p>Send your design idea and book a cake made only for you.</p>
         </a>
 
-        <a href="/products/list" class="showcase-item">
-            <span class="item-icon">🧁</span>
-            <h3>Cupcakes</h3>
-            <p>Small sweet treats for birthdays, events, and family moments.</p>
+        <a href="/sweets/list" class="showcase-item">
+            <span class="item-icon">🍪</span>
+            <h3>Sweets</h3>
+            <p>Donuts, brownies, cookies, cupcakes and sweet treats.</p>
         </a>
     </div>
 </section>
@@ -113,12 +120,14 @@
         <a href="/items" class="dashboard-card">View Items</a>
         <a href="/products/list" class="dashboard-card">View Cakes</a>
         <a href="/savouries/list" class="dashboard-card">View Savouries</a>
+        <a href="/sweets/list" class="dashboard-card">View Sweets</a>
         <a href="/orders/place" class="dashboard-card">Place Order</a>
         <a href="/orders/my-status" class="dashboard-card">Check Order Status</a>
+        <a href="/orders/track" class="dashboard-card">Track My Order</a>
         <a href="/custom-bookings/new" class="dashboard-card">Book Custom Cake</a>
         <a href="/my-bookings" class="dashboard-card">My Custom Bookings</a>
-        <a href="/reviews/add" class="dashboard-card">Add Review</a>
-        <a href="/logout" class="dashboard-card">Logout</a>
+        <a href="/reviews/list" class="dashboard-card">View Reviews</a>
+        <a href="/notifications/my" class="dashboard-card">My Notifications</a>
     </div>
 </section>
 

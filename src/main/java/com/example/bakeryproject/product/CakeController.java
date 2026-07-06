@@ -4,6 +4,7 @@ package com.example.bakeryproject.product;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import jakarta.servlet.http.HttpSession;
 
 @Controller
@@ -27,17 +28,19 @@ public class CakeController {
     }
 
     @PostMapping("/add")
-    public String addCake(@ModelAttribute Cake cake) {
+    public String addCake(@ModelAttribute Cake cake,
+                          @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+                          HttpSession session) {
+        if (!"ADMIN".equals(session.getAttribute("role"))) {
+            return "redirect:/";
+        }
+        cake.setImagePath(ProductImageUtil.saveImage(imageFile, cake.getCakeId()));
         cakeService.addCake(cake);
         return "redirect:/products/list";
     }
 
     @GetMapping("/list")
     public String showCakeList(Model model, HttpSession session) {
-        if (session.getAttribute("role") == null) {
-            return "redirect:/";
-        }
-
         model.addAttribute("cakes", cakeService.getAllCakes());
         return "product/cake-list";
     }
@@ -56,7 +59,15 @@ public class CakeController {
     }
 
     @PostMapping("/update")
-    public String updateCake(@ModelAttribute Cake cake) {
+    public String updateCake(@ModelAttribute Cake cake,
+                             @RequestParam(value = "imageFile", required = false) MultipartFile imageFile,
+                             HttpSession session) {
+        if (!"ADMIN".equals(session.getAttribute("role"))) {
+            return "redirect:/";
+        }
+        Cake existingCake = cakeService.findCakeById(cake.getCakeId());
+        String newImagePath = ProductImageUtil.saveImage(imageFile, cake.getCakeId());
+        cake.setImagePath(ProductImageUtil.keepExistingWhenNoNewImage(existingCake == null ? "" : existingCake.getImagePath(), newImagePath));
         cakeService.updateCake(cake);
         return "redirect:/products/list";
     }

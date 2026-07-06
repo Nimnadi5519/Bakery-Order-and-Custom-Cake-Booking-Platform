@@ -14,9 +14,24 @@
         <a th:if="${session.role == null}" href="/">Home</a>
         <a href="/products/list">Cakes</a>
         <a href="/custom-bookings/new">New Booking</a>
-        <a th:if="${session.role == 'CUSTOMER'}" href="/reviews/add">Write Review</a>
+        <a th:if="${session.role == 'CUSTOMER'}" href="/reviews/add">Reviews</a>
         <a th:if="${session.role == 'ADMIN'}" href="/reviews/admin">Reviews</a>
-        <a href="/logout" th:if="${session.role != null}">Logout</a>
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role == 'ADMIN'}" href="/logout">Logout</a>
     </div>
 </nav>
 
@@ -28,17 +43,23 @@
     </div>
 </section>
 
-<div class="table-container">
+<div class="table-container wide-custom-bookings-container">
     <h2>All Custom Bookings</h2>
     <input type="text" id="tableSearch" placeholder="Search here..." class="search-box">
 
-    <table>
+    <table class="admin-custom-bookings-table">
         <tr>
             <th>Customer</th>
             <th>Size</th>
             <th>Flavor</th>
             <th>Design</th>
             <th>Date</th>
+            <th>Phone</th>
+            <th>Delivery Address</th>
+            <th>Distance</th>
+            <th>Delivery Fee</th>
+            <th>Custom Cake Price</th>
+            <th>Map</th>
             <th>Status</th>
             <th>Action</th>
         </tr>
@@ -49,6 +70,19 @@
             <td th:text="${booking.cakeFlavor}"></td>
             <td th:text="${booking.designDescription}"></td>
             <td th:text="${booking.date}"></td>
+            <td th:text="${booking.phoneNumber}"></td>
+            <td th:text="${booking.addressLine + ', ' + booking.city}"></td>
+            <td th:text="${booking.deliveryDistanceKm > 0 ? booking.deliveryDistanceKm + ' km' : '-'}"></td>
+            <td th:text="${booking.deliveryFee > 0 ? 'Rs. ' + booking.deliveryFee : '-'}"></td>
+            <td>
+                <form th:action="@{/custom-bookings/update}" method="post" class="custom-total-inline-form" title="Enter custom cake price only. Customer total = this price + delivery fee.">
+                    <input type="hidden" name="bookingId" th:value="${booking.bookingId}">
+                    <input type="hidden" name="status" th:value="${booking.status}">
+                    <input type="number" step="0.01" min="0" name="totalPrice" th:value="${booking.totalPrice}" placeholder="Cake price">
+                    <button type="submit" class="mini-action-btn">Save</button>
+                </form>
+            </td>
+            <td><a th:if="${booking.hasDeliveryLocation()}" th:href="${booking.googleMapsUrl}" target="_blank" class="action-btn edit">Map</a><span th:unless="${booking.hasDeliveryLocation()}">-</span></td>
             <td th:text="${booking.status}"></td>
             <td>
                 <a th:href="@{/custom-bookings/edit/{id}(id=${booking.bookingId})}" class="action-btn edit">Edit</a>

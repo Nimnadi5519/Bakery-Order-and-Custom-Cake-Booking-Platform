@@ -1,1 +1,4 @@
-C001,Nimnadi Punchihewa,ishodyanimnadi5519@gmail.com,12345,0769972699
+C001,Nimnadi Punchihewa,ishodyanimnadi5519@gmail.com,ishnim5519,0769972699,"Siriniwasa"  Seenimodara  Nakulugamuwa.
+C002,Nimnadi Punchihewa,ishodyanimnadi5519@gmail.com,ishnim5519,0769972699,
+C003,Nimnadi Punchihewa,ishodyanimnadi5519@gmail.com,ishnim5519,0769972699,
+C004,Nimnadi Punchihewa,ishodyanimnadi5519@gmail.com,ishnim5519,0769972699,

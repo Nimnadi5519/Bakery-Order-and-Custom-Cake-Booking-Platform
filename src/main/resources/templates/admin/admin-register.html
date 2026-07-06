@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Admin Registration</title>
+    <title th:text="${admin.id != null and !#strings.isEmpty(admin.id)} ? 'Edit Admin' : 'Admin Registration'">Admin Registration</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -11,15 +11,30 @@
     <div>
         <a href="/admin/dashboard">Dashboard</a>
         <a href="/admin/list">Admin List</a>
-        <a href="/logout">Logout</a>
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a>
     </div>
 </nav>
 
 <div class="form-container">
-    <h2>Admin Registration</h2>
+    <h2 th:text="${admin.id != null and !#strings.isEmpty(admin.id)} ? 'Edit Admin' : 'Admin Registration'">Admin Registration</h2>
 
-    <form th:action="@{/admin/register}" th:object="${admin}" method="post">
-        <input type="text" th:field="*{id}" placeholder="Admin ID" required>
+    <form th:action="${admin.id != null and !#strings.isEmpty(admin.id)} ? @{/admin/update} : @{/admin/register}" th:object="${admin}" method="post">
+        <input type="text" th:field="*{id}" placeholder="Admin ID" th:readonly="${admin.id != null and !#strings.isEmpty(admin.id)}" required>
 
         <input type="text" th:field="*{name}" placeholder="Admin Name" required>
 
@@ -34,7 +49,7 @@
             <option value="Staff">Staff</option>
         </select>
 
-        <button type="submit">Register Admin</button>
+        <button type="submit" th:text="${admin.id != null and !#strings.isEmpty(admin.id)} ? 'Update Admin' : 'Register Admin'">Register Admin</button>
     </form>
 </div>
 

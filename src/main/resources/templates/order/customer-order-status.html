@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>My Order Status</title>
+    <title>My Orders</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
@@ -14,19 +14,37 @@
         <a href="/items">Items</a>
         <a href="/products/list">Cakes</a>
         <a href="/savouries/list">Savouries</a>
-        <a href="/orders/place">Order</a>
-        <a href="/orders/my-status">Order Status</a>
+        <a href="/sweets/list">Sweets</a>
+        <a href="/orders/my-orders">My Orders</a>
+        <a href="/orders/track">Track Order</a>
+        <a href="/notifications/my">Notifications</a>
         <a class="cart-nav-btn" href="/cart">
             <span class="cart-icon">🛒</span>
             Cart
             <span class="cart-count" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
         </a>
-        <a href="/logout">Logout</a>
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a>
     </div>
 </nav>
 
-<div class="table-container order-status-page">
-    <h2>My Order Status</h2>
+<div class="table-container order-status-page wide-bookings-container">
+    <h2>My Orders</h2>
+    <p class="payment-note"><strong>Payment Method:</strong> Cash on Delivery orders</p>
 
     <div th:if="${ordered}" class="status-message success-box">
         Your order was placed successfully. You can check the latest status here.
@@ -44,30 +62,95 @@
         <h3 th:text="${searchedOrder.cakeName}">Item Name</h3>
         <p><strong>Order ID:</strong> <span th:text="${searchedOrder.orderId}"></span></p>
         <p><strong>Quantity:</strong> <span th:text="${searchedOrder.quantity}"></span></p>
+        <p><strong>Date:</strong> <span th:text="${searchedOrder.orderDate}"></span></p>
         <p><strong>Status:</strong> <span class="status-pill" th:text="${searchedOrder.status}"></span></p>
+        <a th:href="@{/orders/track/{id}(id=${searchedOrder.orderId})}" class="action-btn edit">View Tracking</a>
+        <a th:href="@{/orders/live-track/{id}(id=${searchedOrder.orderId})}" class="action-btn edit">Live Map</a>
     </div>
 
-    <h3 class="status-subtitle">All My Orders</h3>
+    <h3 class="status-subtitle">Ready-Made Item Orders</h3>
 
     <div th:if="${#lists.isEmpty(orders)}" class="status-message">
         You have not placed any orders yet.
     </div>
 
-    <table th:if="${!#lists.isEmpty(orders)}">
+    <table class="my-orders-table customer-clean-orders" th:if="${!#lists.isEmpty(orders)}">
         <tr>
+            <th>Date</th>
             <th>Order ID</th>
             <th>Item</th>
             <th>Quantity</th>
             <th>Total</th>
+            <th>Tracking</th>
+            <th>Driver</th>
+            <th>Live Map</th>
             <th>Status</th>
+            <th>Action</th>
         </tr>
 
         <tr th:each="order : ${orders}">
-            <td th:text="${order.orderId}"></td>
-            <td th:text="${order.cakeName}"></td>
-            <td th:text="${order.quantity}"></td>
-            <td th:text="${order.totalPrice}"></td>
-            <td><span class="status-pill" th:text="${order.status}"></span></td>
+            <td data-label="Date" th:text="${order.orderDate}"></td>
+            <td data-label="Order ID" th:text="${order.orderId}"></td>
+            <td data-label="Item" th:text="${order.cakeName}"></td>
+            <td data-label="Quantity" th:text="${order.quantity}"></td>
+            <td data-label="Total" th:text="${order.totalPrice}"></td>
+            <td data-label="Tracking"><a th:href="@{/orders/track/{id}(id=${order.orderId})}" class="action-btn edit">Track</a></td>
+            <td data-label="Driver" th:text="${order.driverName != null && !#strings.isEmpty(order.driverName) ? order.driverName : 'Not assigned yet'}"></td>
+            <td data-label="Live Map"><a th:href="@{/orders/live-track/{id}(id=${order.orderId})}" class="action-btn edit">Live Map</a></td>
+            <td data-label="Status"><span class="status-pill" th:text="${order.status}">Pending</span></td>
+            <td data-label="Action">
+                <form th:if="${order.status != null and order.status.equalsIgnoreCase('Pending')}"
+                      th:action="@{/orders/cancel}" method="post" class="confirm-form">
+                    <input type="hidden" name="orderId" th:value="${order.orderId}">
+                    <button type="submit" class="action-btn delete">Delete Order</button>
+                </form>
+                <span class="locked-action" th:unless="${order.status != null and order.status.equalsIgnoreCase('Pending')}">-</span>
+            </td>
+        </tr>
+    </table>
+
+
+    <h3 class="status-subtitle">Custom Cake Bookings</h3>
+    <div th:if="${#lists.isEmpty(bookings)}" class="status-message">
+        You have not placed any custom cake bookings yet.
+    </div>
+
+    <table class="customer-custom-bookings-table compact-customer-custom-table" th:if="${!#lists.isEmpty(bookings)}">
+        <tr>
+            <th>Date</th>
+            <th>Booking ID</th>
+            <th>Size</th>
+            <th>Flavour</th>
+            <th>Description</th>
+            <th>Total</th>
+            <th>Tracking</th>
+            <th>Driver</th>
+            <th>Live Map</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+
+        <tr th:each="booking : ${bookings}">
+            <td data-label="Date" th:text="${booking.date}"></td>
+            <td data-label="Booking ID" th:text="${booking.bookingId}"></td>
+            <td data-label="Size" th:text="${booking.cakeSize}"></td>
+            <td data-label="Flavour" th:text="${booking.cakeFlavor}"></td>
+            <td data-label="Description" th:text="${booking.designDescription}"></td>
+            <td data-label="Total" th:text="${booking.totalPrice > 0 ? 'Rs. ' + #numbers.formatDecimal(booking.totalPrice + booking.deliveryFee, 1, 2) : ''}"></td>
+            <td data-label="Tracking">
+                <a th:href="@{/custom-bookings/track/{id}(id=${booking.bookingId})}" class="action-btn edit">Track</a>
+            </td>
+            <td data-label="Driver">Not assigned yet</td>
+            <td data-label="Live Map">
+                <a th:if="${booking.hasDeliveryLocation()}" th:href="${booking.googleMapsUrl}" target="_blank" class="action-btn edit">Live Map</a>
+                <span th:unless="${booking.hasDeliveryLocation()}">-</span>
+            </td>
+            <td data-label="Status"><span class="status-pill" th:text="${booking.status}"></span></td>
+            <td data-label="Action">
+                <a th:if="${booking.status != null and booking.status.equalsIgnoreCase('Pending')}"
+                   th:href="@{/custom-bookings/delete/{id}(id=${booking.bookingId})}" class="action-btn delete">Delete Booking</a>
+                <span class="locked-action" th:unless="${booking.status != null and booking.status.equalsIgnoreCase('Pending')}">-</span>
+            </td>
         </tr>
     </table>
 </div>

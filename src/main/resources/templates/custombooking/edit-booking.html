@@ -3,6 +3,8 @@
 <head>
     <title>Edit Custom Booking - Sweet Crumbs</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body class="custom-cake-page">
 
@@ -12,10 +14,24 @@
         <a th:if="${session.role == 'ADMIN'}" href="/admin/dashboard">Dashboard</a>
         <a th:if="${session.role == 'CUSTOMER'}" href="/customer-home">Home</a>
         <a href="/products/list">Cakes</a>
-        <a th:if="${session.role == 'CUSTOMER'}" href="/orders/my-status">Order Status</a>
-        <a th:if="${session.role == 'CUSTOMER'}" href="/my-bookings">My Bookings</a>
+        <a th:if="${session.role == 'CUSTOMER'}" href="/orders/my-orders">My Orders</a>
         <a th:if="${session.role == 'ADMIN'}" href="/custom-bookings/list">Bookings</a>
-        <a href="/logout" th:if="${session.role != null}">Logout</a>
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role == 'ADMIN'}" href="/logout">Logout</a>
     </div>
 </nav>
 
@@ -36,12 +52,12 @@
 
             <label>
                 <span>Customer Name</span>
-                <input type="text" th:field="*{customerName}" th:readonly="${session.role == 'CUSTOMER'}" required>
+                <input type="text" th:field="*{customerName}" th:readonly="${session.role == 'CUSTOMER' or session.role == 'ADMIN'}" required>
             </label>
 
             <label>
                 <span>Cake Size</span>
-                <select th:field="*{cakeSize}" required>
+                <select th:field="*{cakeSize}" th:disabled="${session.role == 'ADMIN'}" required>
                     <option value="Small">Small - 1kg</option>
                     <option value="Medium">Medium - 2kg</option>
                     <option value="Large">Large - 3kg+</option>
@@ -50,7 +66,7 @@
 
             <label>
                 <span>Cake Flavour</span>
-                <select th:field="*{cakeFlavor}" required>
+                <select th:field="*{cakeFlavor}" th:disabled="${session.role == 'ADMIN'}" required>
                     <option value="Chocolate">Chocolate</option>
                     <option value="Vanilla">Vanilla</option>
                     <option value="Strawberry">Strawberry</option>
@@ -65,13 +81,54 @@
 
             <label>
                 <span>Design Description</span>
-                <textarea th:field="*{designDescription}" required></textarea>
+                <textarea th:field="*{designDescription}" th:readonly="${session.role == 'ADMIN'}" required></textarea>
             </label>
 
             <label>
                 <span>Required Date</span>
-                <input type="date" th:field="*{date}" required>
+                <input type="date" th:field="*{date}" th:disabled="${session.role == 'ADMIN'}" required>
             </label>
+
+            <h3>Delivery Details</h3>
+            <label>
+                <span>Delivery Address</span>
+                <input type="text" th:field="*{addressLine}" th:readonly="${session.role == 'ADMIN'}" required>
+            </label>
+
+            <label>
+                <span>City / Area</span>
+                <input type="text" th:field="*{city}" th:readonly="${session.role == 'ADMIN'}" required>
+            </label>
+
+            <label>
+                <span>Phone Number</span>
+                <input type="text" th:field="*{phoneNumber}" th:readonly="${session.role == 'ADMIN'}" required>
+            </label>
+
+            <label>
+                <span>Special Delivery Note</span>
+                <input type="text" th:field="*{specialDeliveryNote}" th:readonly="${session.role == 'ADMIN'}">
+            </label>
+
+            <label>Select Exact Delivery Location</label>
+            <p class="map-help-text">Drag the pin to update the exact delivery location.</p>
+            <div id="customCakeDeliveryMap" class="delivery-map"></div>
+            <button th:if="${session.role == 'CUSTOMER'}" type="button" id="useMyLocationBtn" class="secondary-btn map-location-btn">Use My Current Location</button>
+            <input type="hidden" id="deliveryLatitude" th:field="*{deliveryLatitude}">
+            <input type="hidden" id="deliveryLongitude" th:field="*{deliveryLongitude}">
+            <input type="text" id="deliveryDistancePreview" th:value="${booking.deliveryDistanceKm > 0 ? booking.deliveryDistanceKm + ' km from Negombo' : ''}" placeholder="Distance from Negombo" readonly>
+            <input type="text" id="deliveryFeePreview" th:value="${booking.deliveryFee > 0 ? 'Rs. ' + booking.deliveryFee : ''}" placeholder="Delivery Fee" readonly>
+
+
+
+            <label th:if="${session.role == 'ADMIN'}">
+                <span>Custom Cake Price</span>
+                <input type="number" step="0.01" min="0" th:field="*{totalPrice}" placeholder="Enter custom cake price only">
+            </label>
+
+            <div th:if="${session.role == 'CUSTOMER'}" class="booking-status-note">
+                Custom Cake Total: <strong th:text="${booking.totalPrice > 0 ? 'Rs. ' + #numbers.formatDecimal(booking.totalPrice + booking.deliveryFee, 1, 2) : ''}"></strong>
+            </div>
 
             <label th:if="${session.role == 'ADMIN'}">
                 <span>Status</span>
@@ -94,6 +151,80 @@
 </section>
 
 <script th:src="@{/js/script.js}"></script>
+
+<script th:inline="javascript">
+    const bakeryLat = 7.2083;
+    const bakeryLng = 79.8358;
+    const deliveryLatitude = document.getElementById('deliveryLatitude');
+    const deliveryLongitude = document.getElementById('deliveryLongitude');
+    const deliveryDistancePreview = document.getElementById('deliveryDistancePreview');
+    const deliveryFeePreview = document.getElementById('deliveryFeePreview');
+    const isCustomer = [[${session.role == 'CUSTOMER'}]];
+
+    function customCakeDistanceFromNegombo(lat, lng) {
+        const R = 6371;
+        const dLat = (lat - bakeryLat) * Math.PI / 180;
+        const dLng = (lng - bakeryLng) * Math.PI / 180;
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(bakeryLat * Math.PI / 180) * Math.cos(lat * Math.PI / 180) *
+            Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return Math.round((R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))) * 10) / 10;
+    }
+
+    function customCakeDeliveryFee(distanceKm) {
+        const distance = Number(distanceKm) || 0;
+        if (distance <= 0) return 0;
+        if (distance <= 1) return 100;
+        return 100 + Math.ceil(distance - 1) * 50;
+    }
+
+    function updateCustomCakeMapSelection(lat, lng) {
+        if (!isCustomer) return;
+        deliveryLatitude.value = lat.toFixed(6);
+        deliveryLongitude.value = lng.toFixed(6);
+        const distance = customCakeDistanceFromNegombo(lat, lng);
+        deliveryDistancePreview.value = distance + ' km from Negombo';
+        deliveryFeePreview.value = 'Rs. ' + customCakeDeliveryFee(distance).toFixed(2);
+    }
+
+    function initCustomCakeDeliveryMap() {
+        if (typeof L === 'undefined' || !document.getElementById('customCakeDeliveryMap')) return;
+        let startLat = Number(deliveryLatitude.value) || bakeryLat;
+        let startLng = Number(deliveryLongitude.value) || bakeryLng;
+        const map = L.map('customCakeDeliveryMap').setView([startLat, startLng], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+        L.marker([bakeryLat, bakeryLng]).addTo(map).bindPopup('Sweet Crumbs Bakery - Negombo');
+        const marker = L.marker([startLat, startLng], {draggable: isCustomer}).addTo(map).bindPopup('Delivery location').openPopup();
+        marker.on('dragend', function () {
+            const pos = marker.getLatLng();
+            updateCustomCakeMapSelection(pos.lat, pos.lng);
+        });
+        if (isCustomer) {
+            map.on('click', function (e) {
+                marker.setLatLng(e.latlng);
+                updateCustomCakeMapSelection(e.latlng.lat, e.latlng.lng);
+            });
+        }
+        const useBtn = document.getElementById('useMyLocationBtn');
+        if (useBtn) {
+            useBtn.addEventListener('click', function () {
+                if (!navigator.geolocation) return alert('Location is not supported by this browser.');
+                navigator.geolocation.getCurrentPosition(function (pos) {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    marker.setLatLng([lat, lng]);
+                    map.setView([lat, lng], 15);
+                    updateCustomCakeMapSelection(lat, lng);
+                }, function () {
+                    alert('Please allow location access or drag the pin manually.');
+                });
+            });
+        }
+    }
+
+    initCustomCakeDeliveryMap();
+</script>
+
 
 
 <!-- Sweet Crumbs Footer -->

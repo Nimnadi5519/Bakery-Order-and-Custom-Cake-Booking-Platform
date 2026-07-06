@@ -12,7 +12,22 @@
     <div class="shop-menu">
         <a href="/admin/dashboard">Dashboard</a>
         <a href="/orders/list">Order List</a>
-        <a href="/logout">Logout</a>
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a>
     </div>
 </nav>
 
@@ -30,19 +45,26 @@
         <label>Customer</label>
         <input type="text" th:value="${order.customerName}" readonly>
 
-        <label>Cake</label>
+        <label>Item</label>
         <input type="text" th:value="${order.cakeName}" readonly>
+
+        <label>Order Date</label>
+        <input type="text" th:value="${order.orderDate}" readonly>
 
         <label>Status</label>
         <select name="status">
-            <option value="Pending" th:selected="${order.status == 'Pending'}">Pending</option>
-            <option value="Preparing" th:selected="${order.status == 'Preparing'}">Preparing</option>
-            <option value="Ready" th:selected="${order.status == 'Ready'}">Ready</option>
-            <option value="Delivered" th:selected="${order.status == 'Delivered'}">Delivered</option>
-            <option value="Cancelled" th:selected="${order.status == 'Cancelled'}">Cancelled</option>
+            <option th:each="statusOption : ${statusOptions}"
+                    th:value="${statusOption}"
+                    th:text="${statusOption}"
+                    th:selected="${order.status == statusOption}">Pending</option>
         </select>
 
-        <button type="submit">Update Status</button>
+        <div class="mini-tracking-preview">
+            <p><strong>Current Tracking Message:</strong></p>
+            <p th:text="${order.trackingMessage}">Tracking message</p>
+        </div>
+
+        <button type="submit">Update Tracking Status</button>
     </form>
 </div>
 

@@ -10,7 +10,7 @@
 <nav class="navbar">
     <div class="logo">Sweet Crumbs Bakery</div>
     <div>
-        <a href="/">Home</a>
+        <a href="/admin/dashboard">Dashboard</a>
         <a href="/customers/list">Customer List</a>
     </div>
 </nav>
@@ -24,6 +24,7 @@
         <input type="email" th:field="*{email}" placeholder="Email Address" required>
         <input type="password" th:field="*{password}" placeholder="Password" required>
         <input type="text" th:field="*{phone}" placeholder="Phone Number" required>
+        <input type="text" th:field="*{address}" placeholder="Address">
 
         <button type="submit">Update Customer</button>
     </form>

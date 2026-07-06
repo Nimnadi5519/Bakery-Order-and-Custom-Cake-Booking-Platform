@@ -1,0 +1,12 @@
+C001,Classic Vanilla Cake,Vanilla,3500.0,9,/uploads/items/C001_1782396356490.jpg
+C002,Red Velvet Cake,Red Velvet,4800.0,7,/uploads/items/C002_1782397078602.jpg
+C003,Black Forest Gateau Cake,Gateau,3800.0,5,/uploads/items/C003_1782330894316.png
+C004,Blueberry Cheesecake,Cheesecake,5200.0,4,/uploads/items/C004_1782397458932.jpg
+C005,Triple Chocolate Fudge Cake,Chocolate,4200.0,2,/uploads/items/C005_1782398735662.jpg
+C006,Strawberry Shortcake,Strawberry ,3900.0,0,/uploads/items/C006_1782400343539.png
+C007,Biscoff Drip Cake,Cookies,6200.0,3,/uploads/items/C007_1782400685879.jpg
+C008,Pineapple Cake,Fruit,3800.0,1,/uploads/items/C008_1782466857514.png
+C009,Mirror Glaze Cake,Other,4500.0,7,/uploads/items/C010_1782467402348.jpg
+C010,Oreo Cake,Cookies,5400.0,3,/uploads/items/C011_1782468450269.png
+C011,Lemon Cake,Fruit,3000.0,0,/uploads/items/C013_1782467717002.png
+C012,Rainbow Delight,Other,6350.0,3,/uploads/items/C012_1782941381170.png

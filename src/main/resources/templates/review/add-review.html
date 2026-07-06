@@ -10,15 +10,36 @@
     <div class="shop-logo">Sweet Crumbs</div>
     <div class="shop-menu">
         <a th:if="${session.role == 'CUSTOMER'}" href="/customer-home">Home</a>
+        <a th:if="${session.role == 'CUSTOMER'}" href="/items">Items</a>
+        <a th:if="${session.role == 'CUSTOMER'}" href="/products/list">Cakes</a>
+        <a th:if="${session.role == 'CUSTOMER'}" href="/savouries/list">Savouries</a>
+        <a th:if="${session.role == 'CUSTOMER'}" href="/sweets/list">Sweets</a>
+        <a th:if="${session.role == 'CUSTOMER'}" href="/custom-bookings/new">Custom Cake</a>
+        <a th:if="${session.role == 'CUSTOMER'}" href="/orders/my-orders">My Orders</a>
+        <a th:if="${session.role == 'CUSTOMER'}" href="/reviews/add">Reviews</a>
         <a th:if="${session.role == 'ADMIN'}" href="/admin/dashboard">Dashboard</a>
-        <a href="/products/list">Cakes</a>
-        <a href="/custom-bookings/new">Custom Cake</a>
+        <a th:if="${session.role == 'ADMIN'}" href="/reviews/admin">Manage Reviews</a>
         <a th:if="${session.role == 'CUSTOMER'}" class="cart-nav-btn" href="/cart">
             <span class="cart-icon">🛒</span>
             Cart
             <span class="cart-count" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
         </a>
-        <a href="/logout">Logout</a>
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a>
     </div>
 </nav>
 
@@ -27,9 +48,6 @@
         <p class="small-title dark-title">Customer Love</p>
         <h1>Share your Sweet Crumbs experience</h1>
         <p>Your review helps our bakery improve cakes, custom designs, delivery, and customer service.</p>
-        <div class="review-hero-actions">
-            <a href="/products/list" class="primary-btn">Shop Cakes</a>
-        </div>
     </div>
 
     <div class="review-animation-card" aria-label="Animated review card">
@@ -44,7 +62,7 @@
         <div class="review-stars-showcase">
             <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
         </div>
-        <p>Fresh taste, beautiful design, happy customers.</p>
+
     </div>
 </section>
 
@@ -58,13 +76,14 @@
 
         </div>
 
-        <form action="/reviews/save" method="post" class="review-modern-form">
+        <form th:action="${review.reviewId != null and !#strings.isEmpty(review.reviewId)} ? @{/reviews/update} : @{/reviews/save}" method="post" class="review-modern-form">
+            <input type="hidden" name="reviewId" th:value="${review.reviewId}">
             <div class="two-column-fields">
 
 
                 <label>
                     Customer Name
-                    <input type="text" name="customerName" th:value="${review.customerName}" id="reviewCustomerInput" placeholder="Your name" required>
+                    <input type="text" name="customerName" th:value="${review.customerName}" id="reviewCustomerInput" placeholder="Your name" required th:readonly="${session.role == 'CUSTOMER'}">
                 </label>
             </div>
 
@@ -101,7 +120,7 @@
                 <button type="button" data-review="Fast service, friendly team, and delicious taste.">Great service</button>
             </div>
 
-            <button type="submit" class="primary-btn full-width-btn">Submit Review</button>
+            <button type="submit" class="primary-btn full-width-btn" th:text="${review.reviewId != null and !#strings.isEmpty(review.reviewId)} ? 'Update Review' : 'Submit Review'">Submit Review</button>
         </form>
     </div>
 
@@ -109,7 +128,7 @@
         <p class="small-title dark-title">Live Preview</p>
         <h2>Your review card</h2>
         <div class="preview-review-box">
-            <div class="preview-avatar">SC</div>
+            <div class="preview-avatar">★</div>
             <div>
                 <strong id="previewReviewer">Customer Name</strong>
                 <span id="previewCakeName">Cake Name</span>
@@ -118,6 +137,41 @@
         <div class="preview-stars" id="previewStars">★★★★★</div>
         <p id="previewReviewText">Your comment will appear here while you type.</p>
     </aside>
+</section>
+
+
+
+<section class="review-list-section one-page-review-wall">
+    <div class="section-header">
+        <div>
+            <h2>Previous Customer Reviews</h2>
+            <p>See what other customers shared, and manage your own reviews.</p>
+        </div>
+        <input type="text" id="tableSearch" placeholder="Search reviews..." class="shop-search">
+    </div>
+
+    <div class="review-card-grid">
+        <article class="review-display-card" th:each="review : ${reviews}">
+            <div class="review-card-top no-avatar-review">
+                <div>
+                    <h3 th:text="${review.customerName}">Customer Name</h3>
+                    <p th:text="${review.cakeName}">Cake Name</p>
+                </div>
+            </div>
+            <div class="review-rating-pill five-star-rating">
+                <span th:each="starNumber : ${#numbers.sequence(1,5)}"
+                      th:classappend="${starNumber <= review.rating} ? ' filled-star' : ' empty-star'">★</span>
+                <small th:text="${review.rating + '/5'}">5/5</small>
+            </div>
+            <p class="review-comment" th:text="${review.comment}">Review comment</p>
+
+            <div class="review-owner-actions"
+                 th:if="${session.role == 'CUSTOMER' and currentCustomerName != null and review.customerName != null and currentCustomerName.equalsIgnoreCase(review.customerName)}">
+                <a class="edit-small" th:href="@{'/reviews/edit/' + ${review.reviewId}}">Edit</a>
+                <a class="delete-small delete" th:href="@{'/reviews/delete/' + ${review.reviewId}}">Delete</a>
+            </div>
+        </article>
+    </div>
 </section>
 
 <section class="review-benefits-section">

@@ -14,9 +14,28 @@
         <a href="/items">Items</a>
         <a href="/products/list">Cakes</a>
         <a href="/savouries/list">Savouries</a>
+        <a href="/sweets/list">Sweets</a>
+        <a href="/orders/list">Orders</a>
         <a href="/custom-bookings/list">Bookings</a>
         <a href="/reviews/admin">Reviews</a>
-        <a href="/logout">Logout</a>
+        <a href="/drivers/list">Drivers</a>
+        <a href="/reports/sales">Reports</a>
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a>
     </div>
 </nav>
 
@@ -24,13 +43,8 @@
     <div class="management-hero-text">
         <p class="small-title">Admin Management Center</p>
         <h1>Control Your Bakery From Here</h1>
-        <p>Manage cakes, savouries, orders, custom cake bookings, customers, reviews, and admin accounts using this platform.</p>
+        <p>Manage cakes, savouries, sweets, customer orders, custom cake bookings, drivers, reviews, reports, and admin accounts using this platform.</p>
 
-        <div class="hero-buttons">
-            <a href="/products/add" class="primary-btn">+ Add New Cake</a>
-            <a href="/savouries/add" class="secondary-btn">+ Add New Savoury</a>
-            <a href="/custom-bookings/list" class="secondary-btn">View Custom Bookings</a>
-        </div>
     </div>
 
     <div class="management-hero-visual" aria-label="Animated bakery management visual">
@@ -65,6 +79,11 @@
         <p>Savoury Items</p>
     </div>
     <div class="management-stat-card">
+        <span>🍪</span>
+        <h3 class="count-up" th:attr="data-count=${sweetCount}" th:text="${sweetCount}">0</h3>
+        <p>Sweet Items</p>
+    </div>
+    <div class="management-stat-card">
         <span>🍰</span>
         <h3 class="count-up" th:attr="data-count=${bookingCount}" th:text="${bookingCount}">0</h3>
         <p>Custom Bookings</p>
@@ -74,6 +93,27 @@
         <h3 class="count-up" th:attr="data-count=${reviewCount}" th:text="${reviewCount}">0</h3>
         <p>Reviews</p>
     </div>
+
+    <div class="management-stat-card">
+        <span>🚚</span>
+        <h3 class="count-up" th:attr="data-count=${driverCount}" th:text="${driverCount}">0</h3>
+        <p>Drivers</p>
+    </div>
+    <div class="management-stat-card">
+        <span>⚠️</span>
+        <h3 th:text="${lowStockCount}">0</h3>
+        <p>Low Stock Items</p>
+    </div>
+    <div class="management-stat-card">
+        <span>⛔</span>
+        <h3 th:text="${outOfStockCount}">0</h3>
+        <p>Out of Stock Items</p>
+    </div>
+</section>
+
+<section class="table-container" th:if="${lowStockAlerts != null and !#lists.isEmpty(lowStockAlerts)}">
+    <h2>Low Stock Alerts</h2>
+    <ul><li th:each="alert : ${lowStockAlerts}" th:text="${alert}"></li></ul>
 </section>
 
 <section class="management-center-section">
@@ -95,11 +135,11 @@
             </div>
         </a>
 
-        <a href="/items" class="management-card" data-management="cakes savouries products menu items">
+        <a href="/items" class="management-card" data-management="cakes savouries sweets products menu items">
             <div class="management-icon">🍰</div>
             <div>
                 <h3>Item Management</h3>
-                <p>Add cakes and savouries, update prices, and manage bakery item categories.</p>
+                <p>Add cakes, savouries, and sweets, update prices, and manage bakery item categories.</p>
                 <span>Open Items →</span>
             </div>
         </a>
@@ -112,6 +152,8 @@
                 <span>Open Orders →</span>
             </div>
         </a>
+
+
 
         <a href="/custom-bookings/list" class="management-card" data-management="custom cake bookings studio reservation">
             <div class="management-icon">🎂</div>
@@ -131,6 +173,24 @@
             </div>
         </a>
 
+        <a href="/drivers/list" class="management-card" data-management="drivers delivery live tracking location">
+            <div class="management-icon">🚚</div>
+            <div>
+                <h3>Driver Management</h3>
+                <p>Create driver accounts, assign orders, and update live delivery locations.</p>
+                <span>Open Drivers →</span>
+            </div>
+        </a>
+
+        <a href="/reports/sales" class="management-card" data-management="sales income report analytics">
+            <div class="management-icon">📊</div>
+            <div>
+                <h3>Sales Report</h3>
+                <p>View total orders, income, delivered orders, pending orders, and most sold item.</p>
+                <span>Open Report →</span>
+            </div>
+        </a>
+
         <a href="/admin/list" class="management-card" data-management="admin staff employee secret login">
             <div class="management-icon">🔐</div>
             <div>
@@ -139,20 +199,6 @@
                 <span>Open Admins →</span>
             </div>
         </a>
-    </div>
-</section>
-
-<section class="management-flow-section">
-    <p class="small-title">Bakery Workflow</p>
-    <h2>Simple Daily Management Flow</h2>
-    <div class="management-flow">
-        <div class="flow-step"><b>1</b><span>Check Orders</span></div>
-        <div class="flow-line"></div>
-        <div class="flow-step"><b>2</b><span>Review Custom Cakes</span></div>
-        <div class="flow-line"></div>
-        <div class="flow-step"><b>3</b><span>Update Products</span></div>
-        <div class="flow-line"></div>
-        <div class="flow-step"><b>4</b><span>Reply To Reviews</span></div>
     </div>
 </section>
 

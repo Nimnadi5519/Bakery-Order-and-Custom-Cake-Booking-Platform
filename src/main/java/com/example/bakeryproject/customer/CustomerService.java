@@ -72,6 +72,30 @@ public class CustomerService {
         return null;
     }
 
+
+    public Customer findByEmail(String email) {
+        for (Customer customer : getAllCustomers()) {
+            if (customer.getEmail() != null && customer.getEmail().equalsIgnoreCase(email)) {
+                return customer;
+            }
+        }
+        return null;
+    }
+
+    public void updatePasswordByEmail(String email, String newPassword) {
+        List<Customer> customers = getAllCustomers();
+        List<String> updatedLines = new ArrayList<>();
+
+        for (Customer customer : customers) {
+            if (customer.getEmail() != null && customer.getEmail().equalsIgnoreCase(email)) {
+                customer.setPassword(newPassword);
+            }
+            updatedLines.add(customer.toFileString());
+        }
+
+        FileUtil.overwriteFile(FILE_PATH, updatedLines);
+    }
+
     public void deleteCustomer(String id) {
         List<Customer> customers = getAllCustomers();
         List<String> updatedLines = new ArrayList<>();

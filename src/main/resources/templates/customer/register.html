@@ -10,8 +10,10 @@
 <nav class="navbar">
     <div class="logo">Sweet Crumbs Bakery</div>
     <div>
-        <a href="/">Home</a>
-        <a href="/login">Login</a>
+        <a th:if="${session.role == 'ADMIN'}" href="/admin/dashboard">Dashboard</a>
+        <a th:if="${session.role == 'ADMIN'}" href="/customers/list">Customer List</a>
+        <a th:if="${session.role != 'ADMIN'}" href="/">Home</a>
+        <a th:if="${session.role != 'ADMIN'}" href="/login">Login</a>
     </div>
 </nav>
 
@@ -23,6 +25,7 @@
         <input type="email" th:field="*{email}" placeholder="Email Address" required>
         <input type="password" th:field="*{password}" placeholder="Password" required>
         <input type="text" th:field="*{phone}" placeholder="Phone Number" required>
+        <input type="text" th:field="*{address}" placeholder="Address">
 
         <button type="submit">Register</button>
     </form>

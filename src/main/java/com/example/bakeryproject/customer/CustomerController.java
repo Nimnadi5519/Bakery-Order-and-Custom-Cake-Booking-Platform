@@ -62,4 +62,53 @@ public class CustomerController {
         customerService.deleteCustomer(id);
         return "redirect:/customers/list";
     }
+
+    @GetMapping("/profile")
+    public String showProfilePage(Model model, HttpSession session) {
+        if (!"CUSTOMER".equals(session.getAttribute("role"))) {
+            return "redirect:/login";
+        }
+
+        String customerId = (String) session.getAttribute("customerId");
+        Customer customer = customerService.findById(customerId);
+
+        if (customer == null) {
+            session.invalidate();
+            return "redirect:/login";
+        }
+
+        model.addAttribute("customer", customer);
+        return "customer/profile";
+    }
+
+    @PostMapping("/profile/update")
+    public String updateOwnProfile(@ModelAttribute Customer updatedCustomer, HttpSession session, Model model) {
+        if (!"CUSTOMER".equals(session.getAttribute("role"))) {
+            return "redirect:/login";
+        }
+
+        String customerId = (String) session.getAttribute("customerId");
+        Customer existingCustomer = customerService.findById(customerId);
+
+        if (existingCustomer == null) {
+            session.invalidate();
+            return "redirect:/login";
+        }
+
+        updatedCustomer.setId(existingCustomer.getId());
+
+        if (updatedCustomer.getPassword() == null || updatedCustomer.getPassword().trim().isEmpty()) {
+            updatedCustomer.setPassword(existingCustomer.getPassword());
+        }
+
+        customerService.updateCustomer(updatedCustomer);
+
+        session.setAttribute("username", updatedCustomer.getEmail());
+        session.setAttribute("customerName", updatedCustomer.getName());
+
+        model.addAttribute("customer", updatedCustomer);
+        model.addAttribute("success", "Profile updated successfully.");
+        return "customer/profile";
+    }
+
 }
