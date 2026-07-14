@@ -114,7 +114,6 @@
             <input type="hidden" id="deliveryLongitude" name="deliveryLongitude">
             <input type="text" id="deliveryDistancePreview" placeholder="Distance from Negombo" readonly>
             <input type="text" id="deliveryFeePreview" placeholder="Delivery Fee" readonly>
-            <p class="payment-note"><strong>Payment Method:</strong> Cash on Delivery</p>
             <button type="submit" class="primary-btn full-width-btn">Place Cart Order</button>
         </form>
         <a th:if="${#lists.isEmpty(cartItems)}" href="/items" class="primary-btn full-width-btn">Shop Items</a>

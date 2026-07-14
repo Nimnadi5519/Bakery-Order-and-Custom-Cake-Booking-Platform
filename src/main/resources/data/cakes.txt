@@ -1,6 +1,6 @@
 C001,Classic Vanilla Cake,Vanilla,3500.0,9,/uploads/items/C001_1782396356490.jpg
 C002,Red Velvet Cake,Red Velvet,4800.0,7,/uploads/items/C002_1782397078602.jpg
-C003,Black Forest Gateau Cake,Gateau,3800.0,5,/uploads/items/C003_1782330894316.png
+C003,Black Forest Gateau Cake,Gateau,3800.0,4,/uploads/items/C003_1782330894316.png
 C004,Blueberry Cheesecake,Cheesecake,5200.0,4,/uploads/items/C004_1782397458932.jpg
 C005,Triple Chocolate Fudge Cake,Chocolate,4200.0,2,/uploads/items/C005_1782398735662.jpg
 C006,Strawberry Shortcake,Strawberry ,3900.0,0,/uploads/items/C006_1782400343539.png
