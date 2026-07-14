@@ -62,6 +62,7 @@
             <div>
                 <h2>Cart Items</h2>
                 <p th:if="${param.stockError}" class="error-message">One or more cart items do not have enough stock.</p>
+                <p th:if="${param.paymentError}" class="error-message">Card payment failed. Please check the demo card details and try again.</p>
                 <p th:if="${#lists.isEmpty(cartItems)}">Your cart is empty. Add items from the collection.</p>
                 <p th:unless="${#lists.isEmpty(cartItems)}">These items are ready in your cart.</p>
             </div>
@@ -114,7 +115,63 @@
             <input type="hidden" id="deliveryLongitude" name="deliveryLongitude">
             <input type="text" id="deliveryDistancePreview" placeholder="Distance from Negombo" readonly>
             <input type="text" id="deliveryFeePreview" placeholder="Delivery Fee" readonly>
-            <p class="payment-note"><strong>Payment Method:</strong> Cash on Delivery</p>
+
+            <div class="payment-gateway-box cart-payment-box professional-payment-box">
+                <div class="payment-title-row">
+                    <div>
+                        <p class="small-title dark-title">Secure Checkout</p>
+                        <h3>Payment Method</h3>
+                    </div>
+                    <span class="secure-payment-badge">Payment Gateway</span>
+                </div>
+
+                <label class="payment-select-label" for="paymentMethodSelect">Choose Payment Method</label>
+                <select id="paymentMethodSelect" name="paymentMethod" class="payment-method-select" required>
+                    <option value="Cash on Delivery" selected>Cash on Delivery</option>
+                    <option value="Card Payment">Card Payment</option>
+                </select>
+
+
+                <div class="card-payment-fields card-gateway-panel" id="cardPaymentFields">
+                    <h4>Select Card Type</h4>
+                    <div class="gateway-option-list">
+                        <label class="gateway-option-card">
+                            <input type="radio" name="cardGateway" value="Visa / Master" checked>
+                            <span class="gateway-option-content">
+                                <strong>Visa / Master</strong>
+                                <span class="gateway-logo-row">
+                                    <span class="bank-logo-pill bank-blue">COMMERCIAL BANK</span>
+                                    <span class="card-brand-pill mastercard-pill">MasterCard</span>
+                                    <span class="card-brand-pill visa-pill">VISA</span>
+                                </span>
+                            </span>
+                        </label>
+
+                        <label class="gateway-option-card">
+                            <input type="radio" name="cardGateway" value="American Express">
+                            <span class="gateway-option-content">
+                                <strong>American Express</strong>
+                                <span class="gateway-logo-row">
+                                    <span class="bank-logo-pill bank-nations">Nations Trust Bank</span>
+                                    <span class="card-brand-pill amex-pill">AMEX</span>
+                                    <span class="card-brand-pill frimi-pill">FriMi</span>
+                                </span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="card-input-panel">
+                        <h4>Card Details</h4>
+                        <input type="text" name="cardHolderName" placeholder="Cardholder Name" data-card-field>
+                        <input type="text" name="cardNumber" placeholder="Card Number" maxlength="19" data-card-field>
+                        <div class="card-row">
+                            <input type="text" name="cardExpiry" placeholder="MM/YY" data-card-field>
+                            <input type="password" name="cardCvv" placeholder="CVV" maxlength="4" data-card-field>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <button type="submit" class="primary-btn full-width-btn">Place Cart Order</button>
         </form>
         <a th:if="${#lists.isEmpty(cartItems)}" href="/items" class="primary-btn full-width-btn">Shop Items</a>
@@ -189,7 +246,27 @@
         updateMapSelection(bakeryLat, bakeryLng);
     }
 
+    function toggleCardFields() {
+        const selected = document.getElementById('paymentMethodSelect');
+        const cardBox = document.getElementById('cardPaymentFields');
+        const codNote = document.getElementById('codPaymentNote');
+        const cardFields = document.querySelectorAll('[data-card-field]');
+        if (!selected || !cardBox) return;
+
+        const isCard = selected.value === 'Card Payment';
+        cardBox.style.display = isCard ? 'block' : 'none';
+        if (codNote) codNote.style.display = isCard ? 'none' : 'block';
+        cardFields.forEach(function (field) {
+            field.required = isCard;
+        });
+    }
+    const paymentMethodSelect = document.getElementById('paymentMethodSelect');
+    if (paymentMethodSelect) {
+        paymentMethodSelect.addEventListener('change', toggleCardFields);
+    }
+
     initDeliveryMap();
+    toggleCardFields();
 </script>
 
 <script th:src="@{/js/script.js}"></script>

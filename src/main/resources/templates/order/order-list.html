@@ -13,6 +13,7 @@
         <a href="/admin/dashboard">Dashboard</a>
         <a href="/items">Items</a>
         <a href="/orders/list">Orders</a>
+        <a href="/payments/list">Payments</a>
         <a href="/custom-bookings/list">Bookings</a>
         <a href="/drivers/list">Drivers</a>
         <a href="/reports/sales">Reports</a>
@@ -56,6 +57,7 @@
             <th>Delivery Address</th>
             <th>Driver</th>
             <th>Phone</th>
+            <th>Payment</th>
             <th>Status</th>
             <th>Cancel Request</th>
         </tr>
@@ -80,6 +82,10 @@
                 </form>
             </td>
             <td th:text="${order.phoneNumber}"></td>
+            <td>
+                <span class="payment-pill" th:text="${order.paymentDisplay}">Cash on Delivery</span>
+                <small class="payment-status-text" th:text="${order.paymentStatus}">COD Pending</small>
+            </td>
             <td>
                 <form th:action="@{/orders/status}" method="post" class="compact-inline-form">
                     <input type="hidden" name="orderId" th:value="${order.orderId}">

@@ -46,11 +46,11 @@
     </div>
 </nav>
 
-<!-- ===== Place Order Form ===== -->
 <div class="form-container">
     <h2>Place Order</h2>
 
     <p th:if="${cakeError}" class="error-message">Please select a valid item from the list. If you selected an item, available stock may be too low.</p>
+    <p th:if="${paymentError}" class="error-message">Card payment failed. Please check the card details again.</p>
 
     <form th:action="@{/orders/place}" th:object="${order}" method="post">
         <input type="text" th:field="*{customerName}" placeholder="Customer Name" th:readonly="${session.role == 'CUSTOMER'}" required>
@@ -112,7 +112,62 @@
         <input type="hidden" id="deliveryLatitude" th:field="*{deliveryLatitude}">
         <input type="hidden" id="deliveryLongitude" th:field="*{deliveryLongitude}">
         <input type="text" id="deliveryDistancePreview" placeholder="Distance from Negombo" readonly>
-        <p class="payment-note"><strong>Payment Method:</strong> Cash on Delivery</p>
+
+        <div class="payment-gateway-box professional-payment-box">
+            <div class="payment-title-row">
+                <div>
+                    <p class="small-title dark-title">Secure Checkout</p>
+                    <h3>Payment Method</h3>
+                </div>
+                <span class="secure-payment-badge">Payment Gateway</span>
+            </div>
+
+            <label class="payment-select-label" for="paymentMethodSelect">Choose Payment Method</label>
+            <select id="paymentMethodSelect" name="paymentMethod" class="payment-method-select" required>
+                <option value="Cash on Delivery" selected>Cash on Delivery</option>
+                <option value="Card Payment">Card Payment</option>
+            </select>
+
+
+            <div class="card-payment-fields card-gateway-panel" id="cardPaymentFields">
+                <h4>Select Card Type</h4>
+                <div class="gateway-option-list">
+                    <label class="gateway-option-card">
+                        <input type="radio" name="cardGateway" value="Visa / Master" checked>
+                        <span class="gateway-option-content">
+                            <strong>Visa / Master</strong>
+                            <span class="gateway-logo-row">
+                                <span class="bank-logo-pill bank-blue">COMMERCIAL BANK</span>
+                                <span class="card-brand-pill mastercard-pill">MasterCard</span>
+                                <span class="card-brand-pill visa-pill">VISA</span>
+                            </span>
+                        </span>
+                    </label>
+
+                    <label class="gateway-option-card">
+                        <input type="radio" name="cardGateway" value="American Express">
+                        <span class="gateway-option-content">
+                            <strong>American Express</strong>
+                            <span class="gateway-logo-row">
+                                <span class="bank-logo-pill bank-nations">Nations Trust Bank</span>
+                                <span class="card-brand-pill amex-pill">AMEX</span>
+                                <span class="card-brand-pill frimi-pill">FriMi</span>
+                            </span>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="card-input-panel">
+                    <h4>Card Details</h4>
+                    <input type="text" name="cardHolderName" placeholder="Cardholder Name" data-card-field>
+                    <input type="text" name="cardNumber" placeholder="Card Number" maxlength="19" data-card-field>
+                    <div class="card-row">
+                        <input type="text" name="cardExpiry" placeholder="MM/YY" data-card-field>
+                        <input type="password" name="cardCvv" placeholder="CVV" maxlength="4" data-card-field>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <button type="submit">Place Order</button>
     </form>
@@ -211,8 +266,29 @@
     }
     quantity.addEventListener('input', updatePricePreview);
     if (city) city.addEventListener('input', updatePricePreview);
+    function toggleCardFields() {
+        const selected = document.getElementById('paymentMethodSelect');
+        const cardBox = document.getElementById('cardPaymentFields');
+        const codNote = document.getElementById('codPaymentNote');
+        const cardFields = document.querySelectorAll('[data-card-field]');
+        if (!selected || !cardBox) return;
+
+        const isCard = selected.value === 'Card Payment';
+        cardBox.style.display = isCard ? 'block' : 'none';
+        if (codNote) codNote.style.display = isCard ? 'none' : 'block';
+        cardFields.forEach(function (field) {
+            field.required = isCard;
+        });
+    }
+
+    const paymentMethodSelect = document.getElementById('paymentMethodSelect');
+    if (paymentMethodSelect) {
+        paymentMethodSelect.addEventListener('change', toggleCardFields);
+    }
+
     initDeliveryMap();
     updatePricePreview();
+    toggleCardFields();
 </script>
 
 

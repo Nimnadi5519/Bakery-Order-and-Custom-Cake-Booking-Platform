@@ -78,6 +78,19 @@ public class PaymentService {
         FileUtil.overwriteFile(FILE_PATH, updatedLines);
     }
 
+    public void updateStatusByOrderId(String orderId, String status) {
+        List<Payment> payments = getAllPayments();
+        List<String> updatedLines = new ArrayList<>();
+        for (Payment p : payments) {
+            if (p.getOrderId() != null && p.getOrderId().equalsIgnoreCase(orderId)) {
+                p.setStatus(status);
+            }
+            updatedLines.add(p.toFileString());
+        }
+        Collections.reverse(updatedLines);
+        FileUtil.overwriteFile(FILE_PATH, updatedLines);
+    }
+
     public String getPaymentStatusByOrderId(String orderId) {
         Payment payment = findLatestByOrderId(orderId);
         return payment == null ? "Not Paid" : payment.getStatus();

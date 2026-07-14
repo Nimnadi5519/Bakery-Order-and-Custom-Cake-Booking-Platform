@@ -5620,3 +5620,350 @@ body.confirm-open {
         right: -8px;
     }
 }
+
+/* Payment Gateway Styling */
+.payment-gateway-box {
+    margin: 22px 0;
+    padding: 22px;
+    border: 1px solid rgba(84, 38, 27, 0.14);
+    border-radius: 26px;
+    background: linear-gradient(135deg, rgba(255, 248, 240, 0.98), rgba(255, 238, 226, 0.88));
+    box-shadow: 0 18px 45px rgba(84, 38, 27, 0.08);
+}
+
+.payment-gateway-box h3 {
+    margin: 0 0 8px;
+    color: #4a2118;
+}
+
+.payment-method-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 14px 0;
+}
+
+.payment-method-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid rgba(84, 38, 27, 0.18);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.75);
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.payment-method-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(84, 38, 27, 0.12);
+}
+
+.payment-method-card input {
+    width: auto !important;
+    margin-top: 4px;
+    accent-color: #6b2f22;
+}
+
+.payment-method-card strong {
+    display: block;
+    color: #4a2118;
+}
+
+.payment-method-card small {
+    display: block;
+    margin-top: 3px;
+    color: #8b6c62;
+    font-size: 0.82rem;
+}
+
+.card-payment-fields {
+    display: none;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(84, 38, 27, 0.18);
+}
+
+.card-payment-fields input {
+    margin-bottom: 10px;
+}
+
+.card-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.payment-pill {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #fff2df;
+    color: #6b2f22;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.payment-status-text {
+    display: block;
+    margin-top: 5px;
+    color: #84655d;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.cart-payment-box {
+    padding: 16px;
+    border-radius: 20px;
+}
+
+@media (max-width: 768px) {
+    .payment-method-row,
+    .card-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Professional cart checkout + payment gateway refinements */
+.cart-layout {
+    width: min(1320px, 94%);
+    grid-template-columns: 1fr;
+    gap: 28px;
+}
+
+.cart-items-card,
+.cart-summary-card {
+    width: 100%;
+}
+
+.cart-summary-card {
+    position: static;
+    padding: clamp(26px, 4vw, 44px);
+}
+
+.cart-delivery-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 22px;
+}
+
+.cart-delivery-form h3,
+.cart-delivery-form label,
+.cart-delivery-form .map-help-text,
+.cart-delivery-form .delivery-map,
+.cart-delivery-form .map-location-btn,
+.cart-delivery-form .professional-payment-box,
+.cart-delivery-form .full-width-btn {
+    grid-column: 1 / -1;
+}
+
+.cart-delivery-form .delivery-map {
+    min-height: 360px;
+}
+
+.professional-payment-box {
+    margin-top: 26px;
+    padding: clamp(22px, 3vw, 34px);
+    border-radius: 28px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.98), rgba(255,244,237,0.96));
+    border: 1px solid rgba(92, 46, 33, 0.14);
+    box-shadow: 0 24px 55px rgba(92, 46, 33, 0.10);
+}
+
+.payment-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.payment-title-row h3 {
+    margin: 0;
+    color: #4a2118;
+    font-size: clamp(24px, 3vw, 34px);
+}
+
+.secure-payment-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: #fff2df;
+    color: #6b2f22;
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.payment-select-label {
+    display: block;
+    color: #4a2118;
+    font-weight: 900;
+    margin-bottom: 8px;
+}
+
+.payment-method-select {
+    width: 100%;
+    padding: 15px 16px;
+    border-radius: 18px;
+    border: 1px solid #e7d2ca;
+    background: #fffaf7;
+    color: #4a2118;
+    font-weight: 800;
+    font-size: 16px;
+    outline: none;
+    margin-bottom: 12px;
+}
+
+.payment-method-select:focus {
+    border-color: #9b4a35;
+    box-shadow: 0 0 0 4px rgba(155, 74, 53, 0.10);
+}
+
+.cod-note {
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(255, 242, 223, 0.78);
+    color: #765447;
+    font-weight: 700;
+}
+
+.card-gateway-panel {
+    display: none;
+    margin-top: 18px;
+    border-top: 1px solid rgba(84, 38, 27, 0.14);
+    padding-top: 20px;
+}
+
+.card-gateway-panel h4,
+.card-input-panel h4 {
+    color: #4a2118;
+    margin: 0 0 14px;
+    font-size: 18px;
+}
+
+.gateway-option-list {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.gateway-option-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: center;
+    padding: 18px 20px;
+    border-radius: 18px;
+    border: 1px solid #dedede;
+    background: #ffffff;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.gateway-option-card:hover {
+    transform: translateY(-2px);
+    border-color: #b98b7a;
+    box-shadow: 0 15px 32px rgba(92,46,33,0.10);
+}
+
+.gateway-option-card input {
+    width: auto !important;
+    accent-color: #6b2f22;
+}
+
+.gateway-option-content strong {
+    display: block;
+    color: #333;
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.gateway-logo-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.bank-logo-pill,
+.card-brand-pill,
+.secure-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-weight: 900;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.bank-blue {
+    background: #0b75bb;
+    color: #ffffff;
+}
+
+.bank-nations {
+    background: #eef7ff;
+    color: #1888c9;
+    border: 1px solid #cfe9ff;
+}
+
+.mastercard-pill {
+    background: #fff2e2;
+    color: #e54b1d;
+}
+
+.visa-pill {
+    background: #eef2ff;
+    color: #142a8f;
+    font-size: 20px;
+    letter-spacing: 1px;
+}
+
+.secure-pill {
+    background: #f4f7ff;
+    color: #244aa5;
+}
+
+.amex-pill {
+    background: #e9f5ff;
+    color: #2671b8;
+}
+
+.frimi-pill {
+    background: #fff1e8;
+    color: #f05a28;
+}
+
+.card-input-panel {
+    padding: 20px;
+    border-radius: 20px;
+    background: rgba(255, 248, 244, 0.92);
+    border: 1px solid rgba(92, 46, 33, 0.12);
+}
+
+.card-input-panel input {
+    margin-bottom: 12px;
+}
+
+.form-container .professional-payment-box {
+    text-align: left;
+}
+
+@media (max-width: 900px) {
+    .cart-delivery-form {
+        grid-template-columns: 1fr;
+    }
+
+    .payment-title-row {
+        flex-direction: column;
+    }
+}

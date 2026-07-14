@@ -19,6 +19,7 @@
         <a href="/custom-bookings/list">Bookings</a>
         <a href="/reviews/admin">Reviews</a>
         <a href="/drivers/list">Drivers</a>
+        <a href="/payments/list">Payments</a>
         <a href="/reports/sales">Reports</a>
         <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
             <button type="button" class="profile-trigger" aria-label="Open profile menu">
@@ -179,6 +180,15 @@
                 <h3>Driver Management</h3>
                 <p>Create driver accounts, assign orders, and update live delivery locations.</p>
                 <span>Open Drivers →</span>
+            </div>
+        </a>
+
+        <a href="/payments/list" class="management-card" data-management="payments card cash cod gateway income">
+            <div class="management-icon">💳</div>
+            <div>
+                <h3>Payment Records</h3>
+                <p>View card payment and cash on delivery payment records.</p>
+                <span>Open Payments →</span>
             </div>
         </a>
 

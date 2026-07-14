@@ -44,7 +44,7 @@
 
 <div class="table-container order-status-page wide-bookings-container">
     <h2>My Orders</h2>
-    <p class="payment-note"><strong>Payment Method:</strong> Cash on Delivery orders</p>
+    <p class="payment-note"><strong>Payment Options:</strong> Cash on Delivery or Card Payment</p>
 
     <div th:if="${ordered}" class="status-message success-box">
         Your order was placed successfully. You can check the latest status here.
@@ -84,6 +84,7 @@
             <th>Tracking</th>
             <th>Driver</th>
             <th>Live Map</th>
+            <th>Payment</th>
             <th>Status</th>
             <th>Action</th>
         </tr>
@@ -97,6 +98,10 @@
             <td data-label="Tracking"><a th:href="@{/orders/track/{id}(id=${order.orderId})}" class="action-btn edit">Track</a></td>
             <td data-label="Driver" th:text="${order.driverName != null && !#strings.isEmpty(order.driverName) ? order.driverName : 'Not assigned yet'}"></td>
             <td data-label="Live Map"><a th:href="@{/orders/live-track/{id}(id=${order.orderId})}" class="action-btn edit">Live Map</a></td>
+            <td data-label="Payment">
+                <span class="payment-pill" th:text="${order.paymentDisplay}">Cash on Delivery</span>
+                <small class="payment-status-text" th:text="${order.paymentStatus}">COD Pending</small>
+            </td>
             <td data-label="Status"><span class="status-pill" th:text="${order.status}">Pending</span></td>
             <td data-label="Action">
                 <form th:if="${order.status != null and order.status.equalsIgnoreCase('Pending')}"
@@ -126,6 +131,7 @@
             <th>Tracking</th>
             <th>Driver</th>
             <th>Live Map</th>
+            <th>Payment</th>
             <th>Status</th>
             <th>Action</th>
         </tr>

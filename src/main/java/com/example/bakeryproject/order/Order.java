@@ -21,6 +21,10 @@ public class Order {
     private double deliveryFee;
     private double deliveryDistanceKm;
     private String cancelRequestStatus;
+    private String paymentMethod;
+    private String paymentStatus;
+    private String cardLast4;
+    private String transactionId;
 
     public Order() {}
 
@@ -43,7 +47,8 @@ public class Order {
                 + "," + clean(deliveryLatitude) + "," + clean(deliveryLongitude) + "," + clean(deliveryLocationNote) + "," + clean(deliveryLocationUpdatedAt)
                 + "," + clean(addressLine) + "," + clean(city) + "," + clean(phoneNumber) + "," + clean(specialDeliveryNote)
                 + "," + clean(driverId) + "," + clean(driverName)
-                + "," + deliveryFee + "," + deliveryDistanceKm + "," + clean(cancelRequestStatus);
+                + "," + deliveryFee + "," + deliveryDistanceKm + "," + clean(cancelRequestStatus)
+                + "," + clean(paymentMethod) + "," + clean(paymentStatus) + "," + clean(cardLast4) + "," + clean(transactionId);
     }
 
     public static Order fromFileString(String line) {
@@ -76,9 +81,17 @@ public class Order {
         if (data.length > 19) {
             order.setDeliveryDistanceKm(parseDouble(data[18]));
             order.setCancelRequestStatus(data[19]);
+            order.setPaymentMethod(data.length > 20 && !data[20].isEmpty() ? data[20] : "Cash on Delivery");
+            order.setPaymentStatus(data.length > 21 && !data[21].isEmpty() ? data[21] : "COD Pending");
+            order.setCardLast4(data.length > 22 ? data[22] : "");
+            order.setTransactionId(data.length > 23 ? data[23] : "");
         } else {
             order.setDeliveryDistanceKm(0.0);
             order.setCancelRequestStatus(data.length > 18 ? data[18] : "");
+            order.setPaymentMethod("Cash on Delivery");
+            order.setPaymentStatus("COD Pending");
+            order.setCardLast4("");
+            order.setTransactionId("");
         }
         return order;
     }
@@ -135,6 +148,13 @@ public class Order {
         }
     }
 
+    public boolean isCardPayment() { return "Card Payment".equalsIgnoreCase(paymentMethod); }
+    public String getPaymentDisplay() {
+        if (paymentMethod == null || paymentMethod.trim().isEmpty()) return "Cash on Delivery";
+        if (isCardPayment()) return "Card Payment";
+        return paymentMethod;
+    }
+
     public String getOrderId() { return orderId; } public void setOrderId(String orderId) { this.orderId = orderId; }
     public String getCustomerName() { return customerName; } public void setCustomerName(String customerName) { this.customerName = customerName; }
     public String getCakeName() { return cakeName; } public void setCakeName(String cakeName) { this.cakeName = cakeName; }
@@ -155,4 +175,8 @@ public class Order {
     public double getDeliveryFee() { return deliveryFee; } public void setDeliveryFee(double deliveryFee) { this.deliveryFee = deliveryFee; }
     public double getDeliveryDistanceKm() { return deliveryDistanceKm; } public void setDeliveryDistanceKm(double deliveryDistanceKm) { this.deliveryDistanceKm = deliveryDistanceKm; }
     public String getCancelRequestStatus() { return cancelRequestStatus; } public void setCancelRequestStatus(String cancelRequestStatus) { this.cancelRequestStatus = cancelRequestStatus; }
+    public String getPaymentMethod() { return paymentMethod; } public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
+    public String getPaymentStatus() { return paymentStatus; } public void setPaymentStatus(String paymentStatus) { this.paymentStatus = paymentStatus; }
+    public String getCardLast4() { return cardLast4; } public void setCardLast4(String cardLast4) { this.cardLast4 = cardLast4; }
+    public String getTransactionId() { return transactionId; } public void setTransactionId(String transactionId) { this.transactionId = transactionId; }
 }

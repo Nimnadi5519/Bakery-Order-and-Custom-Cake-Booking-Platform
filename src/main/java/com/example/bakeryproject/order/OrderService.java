@@ -10,13 +10,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-
-/**
- * Service class that handles all business logic related to orders.
- * Responsible for adding, retrieving, updating, and deleting orders.
- * Orders are stored and retrieved from a plain text file (orders.txt)
- * using comma-separated values (CSV) format.
- */
 @Service
 public class OrderService {
 
@@ -106,6 +99,11 @@ public class OrderService {
 
         if (order != null) {
             order.setStatus(status);
+            if ("Delivered".equalsIgnoreCase(status) && "Cash on Delivery".equalsIgnoreCase(order.getPaymentMethod())) {
+                order.setPaymentStatus("Paid");
+            } else if ("Cancelled".equalsIgnoreCase(status)) {
+                order.setPaymentStatus("Cancelled");
+            }
             updateOrder(order);
         }
     }

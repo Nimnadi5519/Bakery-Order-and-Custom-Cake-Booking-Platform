@@ -1,5 +1,5 @@
 SW001,Chocolate Muffin,Muffins,250.0,20,/uploads/items/SW001_1782470714193.jpg
-SW002,Chocolate Brownie,Brownies,350.0,15,/uploads/items/SW002_1782470883066.jpg
+SW002,Chocolate Brownie,Brownies,350.0,13,/uploads/items/SW002_1782470883066.jpg
 SW003,Butter Cookies,Cookies,150.0,40,/uploads/items/SW003_1782470971282.jpg
 SW004,Chocolate Chip Cookies,Cookies,200.0,30,/uploads/items/SW004_1782471276452.jpg
 SW005,Chocolate Donut,Donuts,250.0,26,/uploads/items/SW005_1782471432566.jpg

@@ -12,6 +12,8 @@ import com.example.bakeryproject.driver.Driver;
 import com.example.bakeryproject.driver.DriverService;
 import com.example.bakeryproject.inventory.InventoryService;
 import com.example.bakeryproject.notification.NotificationService;
+import com.example.bakeryproject.payment.Payment;
+import com.example.bakeryproject.payment.PaymentService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -23,12 +25,6 @@ import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Spring MVC Controller that handles all HTTP requests related to orders.
- * Maps to the base URL path "/orders".
- * Manages order placement, listing, status updates, and deletion.
- * Role-based access control is enforced using HttpSession attributes.
- */
 @Controller
 @RequestMapping("/orders")
 public class OrderController {
@@ -41,9 +37,10 @@ public class OrderController {
     private final DriverService driverService;
     private final InventoryService inventoryService;
     private final NotificationService notificationService;
+    private final PaymentService paymentService;
     private final OnlineOrderProcessor orderProcessor = new OnlineOrderProcessor();
 
-    public OrderController(OrderService orderService, CakeService cakeService, SavouryService savouryService, SweetService sweetService, CustomBookingService customBookingService, DriverService driverService, InventoryService inventoryService, NotificationService notificationService) {
+    public OrderController(OrderService orderService, CakeService cakeService, SavouryService savouryService, SweetService sweetService, CustomBookingService customBookingService, DriverService driverService, InventoryService inventoryService, NotificationService notificationService, PaymentService paymentService) {
         this.orderService = orderService;
         this.cakeService = cakeService;
         this.savouryService = savouryService;
@@ -52,11 +49,13 @@ public class OrderController {
         this.driverService = driverService;
         this.inventoryService = inventoryService;
         this.notificationService = notificationService;
+        this.paymentService = paymentService;
     }
 
     @GetMapping("/place")
     public String showPlaceOrderPage(@RequestParam(required = false) String cakeError,
                                      @RequestParam(required = false) String itemName,
+                                     @RequestParam(required = false) String paymentError,
                                      Model model,
                                      HttpSession session) {
         if (session.getAttribute("role") == null) {
@@ -97,11 +96,18 @@ public class OrderController {
         model.addAttribute("sweets", sweetService.getAllSweets());
         model.addAttribute("cakeError", cakeError != null);
         model.addAttribute("stockError", "stock".equals(cakeError));
+        model.addAttribute("paymentError", paymentError != null);
         return "order/place-order";
     }
 
     @PostMapping("/place")
-    public String placeOrder(@ModelAttribute Order order, HttpSession session) {
+    public String placeOrder(@ModelAttribute Order order,
+                             @RequestParam(required = false, defaultValue = "Cash on Delivery") String paymentMethod,
+                             @RequestParam(required = false) String cardHolderName,
+                             @RequestParam(required = false) String cardNumber,
+                             @RequestParam(required = false) String cardExpiry,
+                             @RequestParam(required = false) String cardCvv,
+                             HttpSession session) {
         if (session.getAttribute("role") == null) {
             return "redirect:/login";
         }
@@ -134,6 +140,10 @@ public class OrderController {
             return "redirect:/orders/place?cakeError=stock";
         }
 
+        if (isCardPayment(paymentMethod) && !isValidDemoCard(cardNumber, cardExpiry, cardCvv)) {
+            return "redirect:/orders/place?paymentError=true";
+        }
+
         double itemTotal = orderProcessor.calculateTotal(unitPrice, order.getQuantity());
         double distanceKm = orderService.calculateDistanceFromCoordinates(order.getDeliveryLatitude(), order.getDeliveryLongitude());
         double deliveryFee = orderService.calculateDeliveryFee(distanceKm);
@@ -141,10 +151,12 @@ public class OrderController {
         order.setDeliveryFee(deliveryFee);
         order.setTotalPrice(itemTotal + deliveryFee);
         order.setStatus("Pending");
+        applyPaymentDetails(order, paymentMethod, cardNumber);
 
         Order savedOrder = orderService.addOrder(order);
+        recordPayment(savedOrder);
         inventoryService.reduceStock(savedOrder.getCakeName(), savedOrder.getQuantity());
-        notificationService.addNotification(savedOrder.getCustomerName(), savedOrder.getOrderId(), "Your order has been placed successfully.");
+        notificationService.addNotification(savedOrder.getCustomerName(), savedOrder.getOrderId(), paymentNotification(savedOrder));
 
         if ("CUSTOMER".equals(session.getAttribute("role"))) {
             return "redirect:/orders/my-orders?ordered=true";
@@ -160,6 +172,11 @@ public class OrderController {
                                  @RequestParam(required = false) String specialDeliveryNote,
                                  @RequestParam(required = false) String deliveryLatitude,
                                  @RequestParam(required = false) String deliveryLongitude,
+                                 @RequestParam(required = false, defaultValue = "Cash on Delivery") String paymentMethod,
+                                 @RequestParam(required = false) String cardHolderName,
+                                 @RequestParam(required = false) String cardNumber,
+                                 @RequestParam(required = false) String cardExpiry,
+                                 @RequestParam(required = false) String cardCvv,
                                  HttpSession session) {
         if (!"CUSTOMER".equals(session.getAttribute("role"))) {
             return "redirect:/login";
@@ -194,6 +211,10 @@ public class OrderController {
             }
         }
 
+        if (isCardPayment(paymentMethod) && !isValidDemoCard(cardNumber, cardExpiry, cardCvv)) {
+            return "redirect:/cart?paymentError=true";
+        }
+
         String firstOrderId = null;
         for (CartItem cartItem : cartItems) {
             Order order = new Order();
@@ -213,9 +234,11 @@ public class OrderController {
             order.setTotalPrice(cartItem.getSubTotal() + deliveryFee);
             order.setOrderDate(java.time.LocalDate.now().toString());
             order.setStatus("Pending");
+            applyPaymentDetails(order, paymentMethod, cardNumber);
             Order savedOrder = orderService.addOrder(order);
+            recordPayment(savedOrder);
             inventoryService.reduceStock(savedOrder.getCakeName(), savedOrder.getQuantity());
-            notificationService.addNotification(savedOrder.getCustomerName(), savedOrder.getOrderId(), "Your cart order has been placed successfully.");
+            notificationService.addNotification(savedOrder.getCustomerName(), savedOrder.getOrderId(), paymentNotification(savedOrder));
             if (firstOrderId == null) {
                 firstOrderId = savedOrder.getOrderId();
             }
@@ -365,6 +388,11 @@ public class OrderController {
 
         Order order = orderService.findOrderById(orderId);
         orderService.updateStatus(orderId, status);
+        if ("Delivered".equalsIgnoreCase(status)) {
+            paymentService.updateStatusByOrderId(orderId, "Paid");
+        } else if ("Cancelled".equalsIgnoreCase(status)) {
+            paymentService.updateStatusByOrderId(orderId, "Cancelled");
+        }
         if (order != null) {
             notificationService.addNotification(order.getCustomerName(), orderId, "Your order status changed to " + status + ".");
         }
@@ -390,6 +418,7 @@ public class OrderController {
         Order order = orderService.findOrderById(orderId);
         boolean cancelled = orderService.customerCancelOrder(orderId, customerName);
         if (cancelled) {
+            paymentService.updateStatusByOrderId(orderId, "Cancelled");
             notificationService.addNotification(customerName, orderId, "Your order was cancelled.");
             notificationService.addNotification("ADMIN", orderId, "Customer " + customerName + " cancelled order " + orderId + ".");
         }
@@ -435,7 +464,9 @@ public class OrderController {
         newOrder.setDeliveryFee(orderService.calculateDeliveryFee(oldOrder.getDeliveryDistanceKm()));
         newOrder.setTotalPrice(oldOrder.getItemTotal() + newOrder.getDeliveryFee());
         newOrder.setStatus("Pending");
+        applyPaymentDetails(newOrder, "Cash on Delivery", null);
         Order savedOrder = orderService.addOrder(newOrder);
+        recordPayment(savedOrder);
         inventoryService.reduceStock(savedOrder.getCakeName(), savedOrder.getQuantity());
         notificationService.addNotification(customerName, savedOrder.getOrderId(), "Your reorder was placed successfully.");
         return "redirect:/orders/my-orders?ordered=true";
@@ -528,6 +559,53 @@ public class OrderController {
         response.put("mapUrl", order.getMapEmbedUrl());
         response.put("googleMapsUrl", order.getGoogleMapsUrl());
         return response;
+    }
+
+    private boolean isCardPayment(String paymentMethod) {
+        return paymentMethod != null && paymentMethod.equalsIgnoreCase("Card Payment");
+    }
+
+    private boolean isValidDemoCard(String cardNumber, String cardExpiry, String cardCvv) {
+        String digits = cardNumber == null ? "" : cardNumber.replaceAll("[^0-9]", "");
+        String expiry = cardExpiry == null ? "" : cardExpiry.trim();
+        String cvv = cardCvv == null ? "" : cardCvv.trim();
+        return digits.length() >= 12 && digits.length() <= 19
+                && expiry.matches("(0[1-9]|1[0-2])/([0-9]{2}|[0-9]{4})")
+                && cvv.matches("[0-9]{3,4}");
+    }
+
+    private void applyPaymentDetails(Order order, String paymentMethod, String cardNumber) {
+        if (isCardPayment(paymentMethod)) {
+            String digits = cardNumber == null ? "" : cardNumber.replaceAll("[^0-9]", "");
+            order.setPaymentMethod("Card Payment");
+            order.setPaymentStatus("Paid");
+            order.setCardLast4(digits.length() >= 4 ? digits.substring(digits.length() - 4) : "");
+            order.setTransactionId("TXN" + System.currentTimeMillis());
+        } else {
+            order.setPaymentMethod("Cash on Delivery");
+            order.setPaymentStatus("COD Pending");
+            order.setCardLast4("");
+            order.setTransactionId("");
+        }
+    }
+
+    private void recordPayment(Order order) {
+        Payment payment = new Payment();
+        payment.setOrderId(order.getOrderId());
+        payment.setCustomerName(order.getCustomerName());
+        payment.setAmount(order.getTotalPrice());
+        payment.setMethod(order.getPaymentMethod());
+        payment.setStatus(order.getPaymentStatus());
+        payment.setOriginalAmount(order.getItemTotal());
+        payment.setDeliveryFee(order.getDeliveryFee());
+        paymentService.addPayment(payment);
+    }
+
+    private String paymentNotification(Order order) {
+        if (order.isCardPayment()) {
+            return "Your order has been placed and card payment was successful.";
+        }
+        return "Your order has been placed successfully. Payment method: Cash on Delivery.";
     }
 
     @GetMapping("/delete/{id}")
