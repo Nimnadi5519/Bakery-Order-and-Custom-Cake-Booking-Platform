@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Payment Records - Sweet Crumbs</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="shop-navbar management-navbar">
+    <div class="shop-logo">Sweet Crumbs Bakery</div>
+    <div class="shop-menu">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/orders/list">Orders</a>
+        <a href="/payments/list">Payments</a>
+        <a href="/reports/sales">Reports</a>
+        <a href="/logout">Logout</a>
+    </div>
+</nav>
+
+<div class="table-container wide-bookings-container">
+    <h2>Payment Records</h2>
+    <form th:action="@{/payments/list}" method="get" class="status-search-form">
+        <input type="text" name="keyword" th:value="${keyword}" placeholder="Search payment, order, customer, method">
+        <select name="status">
+            <option value="">All Status</option>
+            <option value="Paid" th:selected="${status == 'Paid'}">Paid</option>
+            <option value="COD Pending" th:selected="${status == 'COD Pending'}">COD Pending</option>
+            <option value="Failed" th:selected="${status == 'Failed'}">Failed</option>
+        </select>
+        <button type="submit">Filter</button>
+    </form>
+
+    <table class="compact-order-table">
+        <tr>
+            <th>Date</th>
+            <th>Payment ID</th>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Method</th>
+            <th>Status</th>
+            <th>Amount</th>
+            <th>Delivery Fee</th>
+        </tr>
+        <tr th:each="payment : ${payments}">
+            <td th:text="${payment.paymentDate}">2026-07-14</td>
+            <td th:text="${payment.paymentId}">PAY1001</td>
+            <td th:text="${payment.orderId}">ORD1001</td>
+            <td th:text="${payment.customerName}">Customer</td>
+            <td th:text="${payment.method}">Card Payment</td>
+            <td><span class="payment-pill" th:text="${payment.status}">Paid</span></td>
+            <td>Rs. <span th:text="${#numbers.formatDecimal(payment.amount, 1, 2)}">0.00</span></td>
+            <td>Rs. <span th:text="${#numbers.formatDecimal(payment.deliveryFee, 1, 2)}">0.00</span></td>
+        </tr>
+    </table>
+</div>
+
+<script th:src="@{/js/script.js}"></script>
+</body>
+</html>

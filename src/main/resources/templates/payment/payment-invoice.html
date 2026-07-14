@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Payment Invoice - Sweet Crumbs</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<nav class="shop-navbar">
+    <div class="shop-logo">Sweet Crumbs</div>
+    <div class="shop-menu">
+        <a href="/orders/my-orders" th:if="${session.role == 'CUSTOMER'}">My Orders</a>
+        <a href="/payments/list" th:if="${session.role == 'ADMIN'}">Payments</a>
+        <a href="/logout">Logout</a>
+    </div>
+</nav>
+
+<div class="form-container payment-invoice-card">
+    <p class="small-title dark-title">Payment Invoice</p>
+    <h2 th:text="${payment.paymentId}">PAY1001</h2>
+    <p><strong>Order ID:</strong> <span th:text="${payment.orderId}"></span></p>
+    <p><strong>Customer:</strong> <span th:text="${payment.customerName}"></span></p>
+    <p><strong>Method:</strong> <span th:text="${payment.method}"></span></p>
+    <p><strong>Status:</strong> <span class="payment-pill" th:text="${payment.status}"></span></p>
+    <p><strong>Amount:</strong> Rs. <span th:text="${#numbers.formatDecimal(payment.amount, 1, 2)}"></span></p>
+    <p><strong>Date:</strong> <span th:text="${payment.paymentDate}"></span></p>
+</div>
+</body>
+</html>
