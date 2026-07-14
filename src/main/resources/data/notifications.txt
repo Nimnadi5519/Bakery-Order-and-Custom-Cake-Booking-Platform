@@ -10,7 +10,4 @@ NOT1782994397572,ADMIN,ORD1002,Customer Nimnadi Punchihewa cancelled order ORD10
 NOT1783003826284,Nimnadi Punchihewa,ORD1003,Your cart order has been placed successfully.,2026-07-02 20:20,Unread
 NOT1783003922427,Nimnadi Punchihewa,ORD1003,Your order status changed to Ready.,2026-07-02 20:22,Unread
 NOT1783003925583,Nimnadi Punchihewa,ORD1003,Your order was assigned to driver Kasun Perera.,2026-07-02 20:22,Unread
-NOT1784020163255,Nimnadi Punchihewa,ORD1004,Your order has been placed and card payment was successful.,2026-07-14 14:39,Unread
-NOT1784021731220,Nimnadi Punchihewa,ORD1004,Your order was cancelled.,2026-07-14 15:05,Unread
-NOT1784021731222,ADMIN,ORD1004,Customer Nimnadi Punchihewa cancelled order ORD1004.,2026-07-14 15:05,Unread
-NOT1784021823825,Nimnadi Punchihewa,ORD1005,Your order has been placed and card payment was successful.,2026-07-14 15:07,Unread
+NOT1783481418547,nilumi,ORD1004,Your order has been placed successfully.,2026-07-08 09:00,Unread
