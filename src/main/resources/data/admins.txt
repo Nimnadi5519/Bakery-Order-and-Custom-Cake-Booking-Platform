@@ -1,2 +1,2 @@
-A001,nimnadi,bakeryadmin87@gmail.com,1234,Super Admin
+A001,nimnadi,bakeryadmin87@gmail.com,12345,Super Admin
 A002,Malindu,malindu@gmail.com,12345,Manager
