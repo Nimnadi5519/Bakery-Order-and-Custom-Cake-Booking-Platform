@@ -3,9 +3,12 @@ package com.example.bakeryproject.admin;
 import com.example.bakeryproject.customer.CustomerService;
 import com.example.bakeryproject.product.CakeService;
 import com.example.bakeryproject.product.SavouryService;
+import com.example.bakeryproject.product.SweetService;
 import com.example.bakeryproject.order.OrderService;
 import com.example.bakeryproject.custombooking.CustomBookingService;
 import com.example.bakeryproject.review.ReviewService;
+import com.example.bakeryproject.driver.DriverService;
+import com.example.bakeryproject.inventory.InventoryService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -19,24 +22,33 @@ public class AdminController {
     private final CustomerService customerService;
     private final CakeService cakeService;
     private final SavouryService savouryService;
+    private final SweetService sweetService;
     private final OrderService orderService;
     private final CustomBookingService customBookingService;
     private final ReviewService reviewService;
+    private final DriverService driverService;
+    private final InventoryService inventoryService;
 
     public AdminController(AdminService adminService,
                            CustomerService customerService,
                            CakeService cakeService,
                            SavouryService savouryService,
+                           SweetService sweetService,
                            OrderService orderService,
                            CustomBookingService customBookingService,
-                           ReviewService reviewService) {
+                           ReviewService reviewService,
+                           DriverService driverService,
+                           InventoryService inventoryService) {
         this.adminService = adminService;
         this.customerService = customerService;
         this.cakeService = cakeService;
         this.savouryService = savouryService;
+        this.sweetService = sweetService;
         this.orderService = orderService;
         this.customBookingService = customBookingService;
         this.reviewService = reviewService;
+        this.driverService = driverService;
+        this.inventoryService = inventoryService;
     }
 
     @GetMapping({"/dashboard", "/management", "/managements", "/sections"})
@@ -50,8 +62,9 @@ public class AdminController {
         model.addAttribute("cakeCount", cakeService.getAllCakes().size());
         model.addAttribute("savouryCount",
                 savouryService.getAllSavouries().size());
+        model.addAttribute("sweetCount", sweetService.getAllSweets().size());
         model.addAttribute("itemCount", cakeService.getAllCakes().size() +
-                savouryService.getAllSavouries().size());
+                savouryService.getAllSavouries().size() + sweetService.getAllSweets().size());
         model.addAttribute("orderCount",
                 orderService.getAllOrders().size());
         model.addAttribute("bookingCount",
@@ -60,6 +73,10 @@ public class AdminController {
                 reviewService.getAllReviews().size());
         model.addAttribute("adminCount",
                 adminService.getAllAdmins().size());
+        model.addAttribute("driverCount", driverService.getAllDrivers().size());
+        model.addAttribute("lowStockAlerts", inventoryService.getLowStockAlerts());
+        model.addAttribute("lowStockCount", inventoryService.getLowStockCount());
+        model.addAttribute("outOfStockCount", inventoryService.getOutOfStockCount());
 
         return "admin/admin-dashboard";
     }

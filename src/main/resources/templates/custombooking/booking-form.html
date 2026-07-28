@@ -1,10 +1,421 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Custom Cake Studio - Sweet Crumbs</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
-<body>
+
+<body class="custom-cake-page">
+
+<nav class="shop-navbar custom-sticky-nav">
+    <div class="shop-logo">Sweet Crumbs</div>
+
+    <div class="shop-menu">
+        <a th:if="${session.role == 'ADMIN'}" href="/admin/dashboard">Dashboard</a>
+        <a th:if="${session.role == 'CUSTOMER'}" href="/customer-home">Home</a>
+        <a th:if="${session.role == null}" href="/">Home</a>
+
+        <a href="/products/list">Cakes</a>
+
+        <a th:if="${session.role == 'CUSTOMER'}" href="/orders/my-orders">My Orders</a>
+        <a th:if="${session.role == 'ADMIN'}" href="/custom-bookings/list">Bookings</a>
+
+        <a th:if="${session.role == 'CUSTOMER'}" class="cart-nav-btn" href="/cart">
+            <span class="cart-icon">🛒</span>
+            Cart
+            <span class="cart-count" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
+        </a>
+
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role == 'ADMIN'}" href="/logout">Logout</a>
+    </div>
+</nav>
+
+<section class="custom-hero-studio">
+    <div class="custom-hero-text">
+        <p class="small-title">Design Your Dream Cake</p>
+        <h1>Custom Cake Studio</h1>
+        <p>
+            Choose your size, flavour, date, and design idea.
+            We will turn your celebration cake into something sweet, beautiful, and unforgettable.
+        </p>
+    </div>
+
+    <div class="custom-hero-cake" aria-label="Animated custom cake preview">
+        <div class="sparkle sparkle-one">✦</div>
+        <div class="sparkle sparkle-two">✧</div>
+        <div class="sparkle sparkle-three">✦</div>
+
+        <div class="cake-layer layer-bottom"></div>
+        <div class="cake-layer layer-middle"></div>
+        <div class="cake-layer layer-top"></div>
+
+        <div class="cake-candle candle-one"></div>
+        <div class="cake-candle candle-two"></div>
+        <div class="cake-flame flame-one"></div>
+        <div class="cake-flame flame-two"></div>
+    </div>
+</section>
+
+<section class="custom-booking-layout">
+
+    <div class="custom-preview-card">
+        <p class="small-title dark-title">Live Preview</p>
+        <h2>Your Cake Plan</h2>
+
+        <div class="preview-cake-box">
+            <div class="preview-cake-icon">🎂</div>
+        </div>
+
+        <div class="preview-details">
+            <div>
+                <span>Size</span>
+                <strong id="previewSize">Medium</strong>
+            </div>
+
+            <div>
+                <span>Flavour</span>
+                <strong id="previewFlavor">Chocolate</strong>
+            </div>
+
+            <div>
+                <span>Pickup Date</span>
+                <strong id="previewDate">Select date</strong>
+            </div>
+        </div>
+
+        <div class="design-preview-box">
+            <span>Design Idea</span>
+            <p id="previewDesign">
+                Tell us your colours, theme, name, age, message, or photo cake idea.
+            </p>
+        </div>
+    </div>
+
+    <div class="custom-form-card">
+        <div class="form-title-row">
+            <div>
+                <p class="small-title dark-title">Book Now</p>
+                <h2>Custom Cake Booking</h2>
+            </div>
+        </div>
+
+        <form th:action="@{/custom-bookings/new}"
+              th:object="${booking}"
+              method="post"
+              class="custom-cake-form"
+              id="customCakeForm">
+
+            <div class="two-column-fields">
+                <label>
+                    <span>Customer Name</span>
+                    <input type="text"
+                           th:field="*{customerName}"
+                           placeholder="Your name"
+                           th:readonly="${session.role == 'CUSTOMER'}"
+                           required>
+                </label>
+            </div>
+
+            <label>
+                <span>Cake Size</span>
+                <select th:field="*{cakeSize}" id="cakeSizeSelect" required>
+                    <option value="Small">Small - 1kg</option>
+                    <option value="Medium" selected>Medium - 2kg</option>
+                    <option value="Large">Large - 3kg+</option>
+                </select>
+            </label>
+
+            <label>
+                <span>Cake Flavour</span>
+                <select th:field="*{cakeFlavor}" id="cakeFlavorInput" required>
+                    <option value="Chocolate">Chocolate</option>
+                    <option value="Vanilla">Vanilla</option>
+                    <option value="Strawberry">Strawberry</option>
+                    <option value="Red Velvet">Red Velvet</option>
+                    <option value="Fruit">Fruit</option>
+                    <option value="Cheesecake">Cheesecake</option>
+                    <option value="Black Forest">Black Forest</option>
+                    <option value="Biscoff">Biscoff</option>
+                    <option value="Buttercream">Buttercream</option>
+                </select>
+            </label>
+
+            <label>
+                <span>Design Description</span>
+                <textarea th:field="*{designDescription}"
+                          id="designDescriptionInput"
+                          placeholder="Example: Pink birthday cake with flowers, gold topper, name: Shanaya, age: 21"
+                          required></textarea>
+            </label>
+
+            <div class="quick-design-chips">
+                <button type="button"
+                        data-design="Birthday cake with name, age and colourful buttercream design.">
+                    Birthday
+                </button>
+
+                <button type="button"
+                        data-design="Luxury chocolate drip cake with gold topper and elegant decoration.">
+                    Chocolate Drip
+                </button>
+
+                <button type="button"
+                        data-design="Minimal white cake with flowers, pearls, and soft pastel colours.">
+                    Elegant
+                </button>
+
+                <button type="button"
+                        data-design="Stylish cakes crafted with delicate detailing and a graceful, aesthetic finish.">
+                    Signature
+                </button>
+            </div>
+
+            <label>
+                <span>Required Date</span>
+                <input type="date"
+                       th:field="*{date}"
+                       id="cakeDateInput"
+                       required>
+            </label>
+
+            <h3>Delivery Details</h3>
+
+            <label>
+                <span>Delivery Address</span>
+                <input type="text"
+                       th:field="*{addressLine}"
+                       placeholder="House no, street, landmark"
+                       required>
+            </label>
+
+            <label>
+                <span>City / Area</span>
+                <input type="text"
+                       th:field="*{city}"
+                       placeholder="Example: Negombo, Katunayake, Ja-Ela"
+                       required>
+            </label>
+
+            <label>
+                <span>Phone Number</span>
+                <input type="text"
+                       th:field="*{phoneNumber}"
+                       placeholder="Customer phone number"
+                       required>
+            </label>
+
+            <label>
+                <span>Special Delivery Note</span>
+                <input type="text"
+                       th:field="*{specialDeliveryNote}"
+                       placeholder="Example: Call before arriving">
+            </label>
+
+            <label>
+                <span>Select Exact Delivery Location</span>
+            </label>
+
+            <p class="map-help-text">
+                Drag the pin to the exact delivery location.
+            </p>
+
+            <div id="customCakeDeliveryMap" class="delivery-map"></div>
+
+            <button type="button"
+                    id="useMyLocationBtn"
+                    class="secondary-btn map-location-btn">
+                Use My Current Location
+            </button>
+
+            <input type="hidden" id="deliveryLatitude" th:field="*{deliveryLatitude}">
+            <input type="hidden" id="deliveryLongitude" th:field="*{deliveryLongitude}">
+
+            <!-- Distance preview was removed from the visible form -->
+
+            <input type="text"
+                   id="deliveryFeePreview"
+                   placeholder="Delivery Fee"
+                   readonly>
+
+            <p class="payment-note">
+                <strong>Payment Method:</strong> Cash on Delivery
+            </p>
+
+            <button type="submit" class="primary-btn custom-submit-btn">
+                Book My Custom Cake
+            </button>
+        </form>
+    </div>
+</section>
+
+<script th:src="@{/js/script.js}"></script>
+
+<script>
+    const bakeryLat = 7.2083;
+    const bakeryLng = 79.8358;
+
+    const deliveryLatitude = document.getElementById('deliveryLatitude');
+    const deliveryLongitude = document.getElementById('deliveryLongitude');
+    const deliveryFeePreview = document.getElementById('deliveryFeePreview');
+
+    function customCakeDistanceFromNegombo(lat, lng) {
+        const R = 6371;
+        const dLat = (lat - bakeryLat) * Math.PI / 180;
+        const dLng = (lng - bakeryLng) * Math.PI / 180;
+
+        const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(bakeryLat * Math.PI / 180) *
+            Math.cos(lat * Math.PI / 180) *
+            Math.sin(dLng / 2) *
+            Math.sin(dLng / 2);
+
+        return Math.round((R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))) * 10) / 10;
+    }
+
+    function customCakeDeliveryFee(distanceKm) {
+        const distance = Number(distanceKm) || 0;
+
+        if (distance <= 0) {
+            return 0;
+        }
+
+        if (distance <= 1) {
+            return 100;
+        }
+
+        return 100 + Math.ceil(distance - 1) * 50;
+    }
+
+    function updateCustomCakeMapSelection(lat, lng) {
+        deliveryLatitude.value = lat.toFixed(6);
+        deliveryLongitude.value = lng.toFixed(6);
+
+        const distance = customCakeDistanceFromNegombo(lat, lng);
+        const fee = customCakeDeliveryFee(distance);
+
+        deliveryFeePreview.value = 'Rs. ' + fee.toFixed(2);
+    }
+
+    function initCustomCakeDeliveryMap() {
+        if (typeof L === 'undefined' || !document.getElementById('customCakeDeliveryMap')) {
+            return;
+        }
+
+        const map = L.map('customCakeDeliveryMap').setView([bakeryLat, bakeryLng], 13);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19
+        }).addTo(map);
+
+        L.marker([bakeryLat, bakeryLng])
+            .addTo(map)
+            .bindPopup('Sweet Crumbs Bakery - Negombo');
+
+        const marker = L.marker([bakeryLat, bakeryLng], {
+            draggable: true
+        }).addTo(map)
+          .bindPopup('Drag me to your custom cake delivery location')
+          .openPopup();
+
+        marker.on('dragend', function () {
+            const pos = marker.getLatLng();
+            updateCustomCakeMapSelection(pos.lat, pos.lng);
+        });
+
+        map.on('click', function (e) {
+            marker.setLatLng(e.latlng);
+            updateCustomCakeMapSelection(e.latlng.lat, e.latlng.lng);
+        });
+
+        const useBtn = document.getElementById('useMyLocationBtn');
+
+        if (useBtn) {
+            useBtn.addEventListener('click', function () {
+                if (!navigator.geolocation) {
+                    alert('Location is not supported by this browser.');
+                    return;
+                }
+
+                navigator.geolocation.getCurrentPosition(
+                    function (pos) {
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+
+                        marker.setLatLng([lat, lng]);
+                        map.setView([lat, lng], 15);
+
+                        updateCustomCakeMapSelection(lat, lng);
+                    },
+                    function () {
+                        alert('Please allow location access or drag the pin manually.');
+                    }
+                );
+            });
+        }
+
+        updateCustomCakeMapSelection(bakeryLat, bakeryLng);
+    }
+
+    initCustomCakeDeliveryMap();
+</script>
+
+<footer class="site-footer">
+    <div class="footer-main">
+        <div class="footer-column footer-brand">
+            <p>Sweet Crumbs Bakery</p>
+            <p>Negombo, Sri Lanka</p>
+            <p>Contact Us / +94 70 000 0000</p>
+        </div>
+
+        <div class="footer-column footer-social">
+            <h3>Follow Us</h3>
+
+            <div class="social-icons">
+                <a href="#" aria-label="WhatsApp" title="WhatsApp">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12.04 2C6.57 2 2.12 6.45 2.12 11.92c0 1.75.46 3.45 1.33 4.95L2 22l5.25-1.38a9.86 9.86 0 0 0 4.79 1.22h.01c5.47 0 9.92-4.45 9.92-9.92C21.97 6.45 17.52 2 12.04 2Zm0 18.16h-.01a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.12.82.83-3.04-.2-.31a8.22 8.22 0 0 1-1.26-4.39c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 5.82 2.42 8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.24-8.24 8.24Zm4.52-6.17c-.25-.12-1.47-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.78.96-.14.17-.29.19-.54.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.02 2.57c.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.14-1.18-.06-.11-.23-.17-.48-.29Z"/>
+                    </svg>
+                </a>
+
+                <a href="#" aria-label="Instagram" title="Instagram">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2Zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8Zm9.45 1.55a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4ZM12 7.15A4.85 4.85 0 1 1 12 16.85 4.85 4.85 0 0 1 12 7.15Zm0 2A2.85 2.85 0 1 0 12 14.85 2.85 2.85 0 0 0 12 9.15Z"/>
+                    </svg>
+                </a>
+
+                <a href="#" aria-label="Facebook" title="Facebook">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 8.3V6.75c0-.75.5-.93.86-.93H17V2.12L14.03 2.1c-3.3 0-4.05 2.47-4.05 4.05V8.3H7.4v3.8h2.58V22h4.02v-9.9h3.34l.44-3.8H14Z"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <span>©2026 Sweet Crumbs Bakery</span>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Site by WD 87</a>
+    </div>
+</footer>
 
 </body>
 </html>

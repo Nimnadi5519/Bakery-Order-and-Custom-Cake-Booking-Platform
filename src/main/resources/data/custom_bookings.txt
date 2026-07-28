@@ -1,0 +1,3 @@
+CBK1002,Nimnadi Punchihewa,Small,Chocolate,Birthday cake with name  age and colourful buttercream design.,2026-07-24,Approved,Abc Seenimodara  Nakulugamuwa.,Tangalle,9972999,,7.205409,79.846208,1.2,150.0,5400.0
+CBK1003,Nimnadi Punchihewa,Large,Cheesecake,Minimal white cake with flowers  pearls  and soft pastel colours.,2026-07-17,Pending,Abc  Seenimodara  Nakulugamuwa.,076,9972900,,7.201321,79.847926,1.5,150.0,4500.0
+CBK1004,sithmi prarthana,Small,Red Velvet,Birthday cake with name  age and colourful buttercream design.,2026-07-30,Pending,no.301 Elpitiya Galle.,Galle,078567456,call,6.914490,79.972832,36.0,1850.0,0.0

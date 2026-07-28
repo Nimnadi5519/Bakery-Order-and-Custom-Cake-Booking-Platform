@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><title>Driver Dashboard</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<nav class="navbar"><div class="logo">Driver Panel</div><div><a href="/drivers/dashboard">My Deliveries</a><div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a></div></nav>
+<div class="table-container">
+    <h2>Assigned Deliveries</h2>
+    <table>
+        <tr><th>Order ID</th><th>Customer</th><th>Item</th><th>Phone</th><th>Address</th><th>Status</th><th>Live Location</th><th>Delivery Actions</th></tr>
+        <tr th:each="order:${orders}">
+            <td th:text="${order.orderId}"></td>
+            <td th:text="${order.customerName}"></td>
+            <td th:text="${order.cakeName}"></td>
+            <td th:text="${order.phoneNumber}"></td>
+            <td th:text="${order.addressLine + ' ' + order.city}"></td>
+            <td><span class="status-pill" th:text="${order.status}"></span></td>
+            <td><a class="action-btn edit" th:href="@{/drivers/location/{id}(id=${order.orderId})}">Update Live Location</a></td>
+            <td>
+                <form th:action="@{/drivers/status}" method="post" style="display:inline"><input type="hidden" name="orderId" th:value="${order.orderId}"><input type="hidden" name="status" value="Ready"><button class="action-btn edit" type="submit">Picked Up</button></form>
+                <form th:action="@{/drivers/status}" method="post" style="display:inline"><input type="hidden" name="orderId" th:value="${order.orderId}"><input type="hidden" name="status" value="Out for Delivery"><button class="action-btn edit" type="submit">Out for Delivery</button></form>
+                <form th:action="@{/drivers/status}" method="post" style="display:inline"><input type="hidden" name="orderId" th:value="${order.orderId}"><input type="hidden" name="status" value="Delivered"><button class="action-btn edit" type="submit">Delivered</button></form>
+            </td>
+        </tr>
+    </table>
+</div>
+</body></html>
