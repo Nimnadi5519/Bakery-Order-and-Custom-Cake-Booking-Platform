@@ -1,194 +1,194 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>My Cart - Sweet Crumbs</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <title>My Cart - Sweet Crumbs</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </head>
 <body class="cart-page">
 
 <nav class="shop-navbar cart-navbar">
-    <div class="shop-logo">Sweet Crumbs</div>
-    <div class="shop-menu">
-        <a th:if="${session.role == 'ADMIN'}" href="/admin/dashboard">Dashboard</a>
-        <a th:if="${session.role == 'CUSTOMER'}" href="/customer-home">Home</a>
-        <a href="/items">Items</a>
-        <a href="/products/list">Cakes</a>
-        <a href="/savouries/list">Savouries</a>
-        <a href="/sweets/list">Sweets</a>
-        <a href="/custom-bookings/new">Custom Cake</a>
-        <a class="cart-nav-btn active-cart" href="/cart">
-            <span class="cart-icon">🛒</span>
-            Cart
-            <span class="cart-count" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
-        </a>
-        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
-            <button type="button" class="profile-trigger" aria-label="Open profile menu">
-                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
-            </button>
-            <div class="profile-dropdown">
-                <div class="profile-dropdown-head">
-                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
-                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
-                </div>
-                <a href="/customers/profile">My Profile</a>
-                <a href="/orders/my-orders">My Orders</a>
-                <a href="/notifications/my">Notifications</a>
-                <a href="/logout" class="profile-logout">Logout</a>
-            </div>
+  <div class="shop-logo">Sweet Crumbs</div>
+  <div class="shop-menu">
+    <a th:if="${session.role == 'ADMIN'}" href="/admin/dashboard">Dashboard</a>
+    <a th:if="${session.role == 'CUSTOMER'}" href="/customer-home">Home</a>
+    <a href="/items">Items</a>
+    <a href="/products/list">Cakes</a>
+    <a href="/savouries/list">Savouries</a>
+    <a href="/sweets/list">Sweets</a>
+    <a href="/custom-bookings/new">Custom Cake</a>
+    <a class="cart-nav-btn active-cart" href="/cart">
+      <span class="cart-icon">🛒</span>
+      Cart
+      <span class="cart-count" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
+    </a>
+    <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+      <button type="button" class="profile-trigger" aria-label="Open profile menu">
+        <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+      </button>
+      <div class="profile-dropdown">
+        <div class="profile-dropdown-head">
+          <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+          <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
         </div>
-        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a>
+        <a href="/customers/profile">My Profile</a>
+        <a href="/orders/my-orders">My Orders</a>
+        <a href="/notifications/my">Notifications</a>
+        <a href="/logout" class="profile-logout">Logout</a>
+      </div>
     </div>
+    <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a>
+  </div>
 </nav>
 
 <section class="cart-hero-section">
-    <div>
-        <p class="small-title dark-title">Your Sweet Box</p>
-        <h1>Shopping Cart</h1>
-        <p>Review your selected cakes, savouries, and sweets before placing your order.</p>
-    </div>
-    <div class="cart-hero-visual" aria-label="Animated cart">
-        <div class="cart-basket">🛒</div>
-        <div class="cart-floating-cake cake-float-one">🎂</div>
-        <div class="cart-floating-cake cake-float-two">🍪</div>
-        <div class="cart-floating-cake cake-float-three">🍩</div>
-    </div>
+  <div>
+    <p class="small-title dark-title">Your Sweet Box</p>
+    <h1>Shopping Cart</h1>
+    <p>Review your selected cakes, savouries, and sweets before placing your order.</p>
+  </div>
+  <div class="cart-hero-visual" aria-label="Animated cart">
+    <div class="cart-basket">🛒</div>
+    <div class="cart-floating-cake cake-float-one">🎂</div>
+    <div class="cart-floating-cake cake-float-two">🍪</div>
+    <div class="cart-floating-cake cake-float-three">🍩</div>
+  </div>
 </section>
 
 <section class="cart-layout">
-    <div class="cart-items-card">
-        <div class="section-header cart-header-row">
-            <div>
-                <h2>Cart Items</h2>
-                <p th:if="${param.stockError}" class="error-message">One or more cart items do not have enough stock.</p>
-                <p th:if="${#lists.isEmpty(cartItems)}">Your cart is empty. Add items from the collection.</p>
-                <p th:unless="${#lists.isEmpty(cartItems)}">These items are ready in your cart.</p>
-            </div>
-            <a href="/items" class="secondary-btn">Add More Items</a>
-        </div>
-
-        <div th:if="${#lists.isEmpty(cartItems)}" class="empty-cart-box">
-            <div class="empty-cart-icon">🛒</div>
-            <h3>No items in your cart yet</h3>
-            <a href="/items" class="primary-btn">Shop Items</a>
-        </div>
-
-        <div th:unless="${#lists.isEmpty(cartItems)}" class="cart-item-list">
-            <div class="cart-item-row" th:each="item : ${cartItems}">
-                <div class="cart-item-image">🎂</div>
-                <div class="cart-item-info">
-                    <h3 th:text="${item.cakeName}">Chocolate Cake</h3>
-                    <p th:text="${item.category}">Birthday Cake</p>
-                    <form class="cart-quantity-form" th:action="@{/cart/update/{id}(id=${item.cakeId})}" method="post">
-                        <label>Qty</label>
-                        <input type="number" name="quantity" min="0" th:value="${item.quantity}" required onchange="this.form.submit()">
-                    </form>
-                </div>
-                <div class="cart-item-price">
-                    <strong>Rs. <span th:text="${item.subTotal}">2500</span></strong>
-                    <a th:href="@{/cart/remove/{id}(id=${item.cakeId})}" class="remove-cart-btn">Remove</a>
-                </div>
-            </div>
-        </div>
+  <div class="cart-items-card">
+    <div class="section-header cart-header-row">
+      <div>
+        <h2>Cart Items</h2>
+        <p th:if="${param.stockError}" class="error-message">One or more cart items do not have enough stock.</p>
+        <p th:if="${#lists.isEmpty(cartItems)}">Your cart is empty. Add items from the collection.</p>
+        <p th:unless="${#lists.isEmpty(cartItems)}">These items are ready in your cart.</p>
+      </div>
+      <a href="/items" class="secondary-btn">Add More Items</a>
     </div>
 
-    <aside class="cart-summary-card">
-        <p class="small-title dark-title">Order Summary</p>
-        <h2>Total</h2>
-        <div class="summary-total">
-            <span>Cart Total</span>
-            <strong>Rs. <span th:text="${cartTotal}">0</span></strong>
+    <div th:if="${#lists.isEmpty(cartItems)}" class="empty-cart-box">
+      <div class="empty-cart-icon">🛒</div>
+      <h3>No items in your cart yet</h3>
+      <a href="/items" class="primary-btn">Shop Items</a>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(cartItems)}" class="cart-item-list">
+      <div class="cart-item-row" th:each="item : ${cartItems}">
+        <div class="cart-item-image">🎂</div>
+        <div class="cart-item-info">
+          <h3 th:text="${item.cakeName}">Chocolate Cake</h3>
+          <p th:text="${item.category}">Birthday Cake</p>
+          <form class="cart-quantity-form" th:action="@{/cart/update/{id}(id=${item.cakeId})}" method="post">
+            <label>Qty</label>
+            <input type="number" name="quantity" min="0" th:value="${item.quantity}" required onchange="this.form.submit()">
+          </form>
         </div>
-        <form th:if="${!#lists.isEmpty(cartItems)}" th:action="@{/orders/place-cart}" method="post" class="cart-delivery-form">
-            <h3>Delivery Details</h3>
-            <input type="text" name="addressLine" placeholder="Delivery Address" required>
-            <input type="text" name="city" placeholder="City / Area" required>
-            <input type="text" name="phoneNumber" placeholder="Phone Number" required>
-            <input type="text" name="specialDeliveryNote" placeholder="Special note - optional">
-            <label>Select Exact Delivery Location</label>
-            <p class="map-help-text">Drag the pin to your exact location. Delivery fee is calculated from Sweet Crumbs Bakery, Negombo.</p>
-            <div id="customerDeliveryMap" class="delivery-map cart-delivery-map"></div>
-            <button type="button" id="useMyLocationBtn" class="secondary-btn map-location-btn">Use My Current Location</button>
-            <input type="hidden" id="deliveryLatitude" name="deliveryLatitude">
-            <input type="hidden" id="deliveryLongitude" name="deliveryLongitude">
-            <input type="text" id="deliveryDistancePreview" placeholder="Distance from Negombo" readonly>
-            <input type="text" id="deliveryFeePreview" placeholder="Delivery Fee" readonly>
-            <button type="submit" class="primary-btn full-width-btn">Place Cart Order</button>
-        </form>
-        <a th:if="${#lists.isEmpty(cartItems)}" href="/items" class="primary-btn full-width-btn">Shop Items</a>
-        <a href="/cart/clear" class="secondary-btn full-width-btn">Clear Cart</a>
-    </aside>
+        <div class="cart-item-price">
+          <strong>Rs. <span th:text="${item.subTotal}">2500</span></strong>
+          <a th:href="@{/cart/remove/{id}(id=${item.cakeId})}" class="remove-cart-btn">Remove</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="cart-summary-card">
+    <p class="small-title dark-title">Order Summary</p>
+    <h2>Total</h2>
+    <div class="summary-total">
+      <span>Cart Total</span>
+      <strong>Rs. <span th:text="${cartTotal}">0</span></strong>
+    </div>
+    <form th:if="${!#lists.isEmpty(cartItems)}" th:action="@{/orders/place-cart}" method="post" class="cart-delivery-form">
+      <h3>Delivery Details</h3>
+      <input type="text" name="addressLine" placeholder="Delivery Address" required>
+      <input type="text" name="city" placeholder="City / Area" required>
+      <input type="text" name="phoneNumber" placeholder="Phone Number" required>
+      <input type="text" name="specialDeliveryNote" placeholder="Special note - optional">
+      <label>Select Exact Delivery Location</label>
+      <p class="map-help-text">Drag the pin to your exact location. Delivery fee is calculated from Sweet Crumbs Bakery, Negombo.</p>
+      <div id="customerDeliveryMap" class="delivery-map cart-delivery-map"></div>
+      <button type="button" id="useMyLocationBtn" class="secondary-btn map-location-btn">Use My Current Location</button>
+      <input type="hidden" id="deliveryLatitude" name="deliveryLatitude">
+      <input type="hidden" id="deliveryLongitude" name="deliveryLongitude">
+      <input type="text" id="deliveryDistancePreview" placeholder="Distance from Negombo" readonly>
+      <input type="text" id="deliveryFeePreview" placeholder="Delivery Fee" readonly>
+      <button type="submit" class="primary-btn full-width-btn">Place Cart Order</button>
+    </form>
+    <a th:if="${#lists.isEmpty(cartItems)}" href="/items" class="primary-btn full-width-btn">Shop Items</a>
+    <a href="/cart/clear" class="secondary-btn full-width-btn">Clear Cart</a>
+  </aside>
 </section>
 
 
 <script>
-    const bakeryLat = 7.2083;
-    const bakeryLng = 79.8358;
-    const deliveryLatitude = document.getElementById('deliveryLatitude');
-    const deliveryLongitude = document.getElementById('deliveryLongitude');
-    const deliveryDistancePreview = document.getElementById('deliveryDistancePreview');
-    const deliveryFeePreview = document.getElementById('deliveryFeePreview');
+  const bakeryLat = 7.2083;
+  const bakeryLng = 79.8358;
+  const deliveryLatitude = document.getElementById('deliveryLatitude');
+  const deliveryLongitude = document.getElementById('deliveryLongitude');
+  const deliveryDistancePreview = document.getElementById('deliveryDistancePreview');
+  const deliveryFeePreview = document.getElementById('deliveryFeePreview');
 
-    function distanceFromNegombo(lat, lng) {
-        const R = 6371;
-        const dLat = (lat - bakeryLat) * Math.PI / 180;
-        const dLng = (lng - bakeryLng) * Math.PI / 180;
-        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(bakeryLat * Math.PI / 180) * Math.cos(lat * Math.PI / 180) *
-            Math.sin(dLng / 2) * Math.sin(dLng / 2);
-        return Math.round((R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))) * 10) / 10;
-    }
+  function distanceFromNegombo(lat, lng) {
+      const R = 6371;
+      const dLat = (lat - bakeryLat) * Math.PI / 180;
+      const dLng = (lng - bakeryLng) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(bakeryLat * Math.PI / 180) * Math.cos(lat * Math.PI / 180) *
+          Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return Math.round((R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))) * 10) / 10;
+  }
 
-    function calculateDeliveryFee(distanceKm) {
-        const distance = Number(distanceKm) || 0;
-        if (distance <= 0) return 0;
-        if (distance <= 1) return 100;
-        return 100 + Math.ceil(distance - 1) * 50;
-    }
+  function calculateDeliveryFee(distanceKm) {
+      const distance = Number(distanceKm) || 0;
+      if (distance <= 0) return 0;
+      if (distance <= 1) return 100;
+      return 100 + Math.ceil(distance - 1) * 50;
+  }
 
-    function updateMapSelection(lat, lng) {
-        deliveryLatitude.value = lat.toFixed(6);
-        deliveryLongitude.value = lng.toFixed(6);
-        const distance = distanceFromNegombo(lat, lng);
-        const fee = calculateDeliveryFee(distance);
-        deliveryDistancePreview.value = distance + ' km from Negombo';
-        deliveryFeePreview.value = fee > 0 ? 'Rs. ' + fee.toFixed(2) : 'Select delivery location';
-    }
+  function updateMapSelection(lat, lng) {
+      deliveryLatitude.value = lat.toFixed(6);
+      deliveryLongitude.value = lng.toFixed(6);
+      const distance = distanceFromNegombo(lat, lng);
+      const fee = calculateDeliveryFee(distance);
+      deliveryDistancePreview.value = distance + ' km from Negombo';
+      deliveryFeePreview.value = fee > 0 ? 'Rs. ' + fee.toFixed(2) : 'Select delivery location';
+  }
 
-    function initDeliveryMap() {
-        if (typeof L === 'undefined' || !document.getElementById('customerDeliveryMap')) return;
-        const map = L.map('customerDeliveryMap').setView([bakeryLat, bakeryLng], 13);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19}).addTo(map);
-        L.marker([bakeryLat, bakeryLng]).addTo(map).bindPopup('Sweet Crumbs Bakery - Negombo');
-        const marker = L.marker([bakeryLat, bakeryLng], {draggable: true}).addTo(map).bindPopup('Drag me to your delivery location').openPopup();
-        marker.on('dragend', function () {
-            const pos = marker.getLatLng();
-            updateMapSelection(pos.lat, pos.lng);
-        });
-        map.on('click', function (e) {
-            marker.setLatLng(e.latlng);
-            updateMapSelection(e.latlng.lat, e.latlng.lng);
-        });
-        const useBtn = document.getElementById('useMyLocationBtn');
-        if (useBtn) {
-            useBtn.addEventListener('click', function () {
-                if (!navigator.geolocation) return alert('Location is not supported by this browser.');
-                navigator.geolocation.getCurrentPosition(function (pos) {
-                    const lat = pos.coords.latitude;
-                    const lng = pos.coords.longitude;
-                    marker.setLatLng([lat, lng]);
-                    map.setView([lat, lng], 15);
-                    updateMapSelection(lat, lng);
-                }, function () {
-                    alert('Please allow location access or drag the pin manually.');
-                });
-            });
-        }
-        updateMapSelection(bakeryLat, bakeryLng);
-    }
+  function initDeliveryMap() {
+      if (typeof L === 'undefined' || !document.getElementById('customerDeliveryMap')) return;
+      const map = L.map('customerDeliveryMap').setView([bakeryLat, bakeryLng], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19}).addTo(map);
+      L.marker([bakeryLat, bakeryLng]).addTo(map).bindPopup('Sweet Crumbs Bakery - Negombo');
+      const marker = L.marker([bakeryLat, bakeryLng], {draggable: true}).addTo(map).bindPopup('Drag me to your delivery location').openPopup();
+      marker.on('dragend', function () {
+          const pos = marker.getLatLng();
+          updateMapSelection(pos.lat, pos.lng);
+      });
+      map.on('click', function (e) {
+          marker.setLatLng(e.latlng);
+          updateMapSelection(e.latlng.lat, e.latlng.lng);
+      });
+      const useBtn = document.getElementById('useMyLocationBtn');
+      if (useBtn) {
+          useBtn.addEventListener('click', function () {
+              if (!navigator.geolocation) return alert('Location is not supported by this browser.');
+              navigator.geolocation.getCurrentPosition(function (pos) {
+                  const lat = pos.coords.latitude;
+                  const lng = pos.coords.longitude;
+                  marker.setLatLng([lat, lng]);
+                  map.setView([lat, lng], 15);
+                  updateMapSelection(lat, lng);
+              }, function () {
+                  alert('Please allow location access or drag the pin manually.');
+              });
+          });
+      }
+      updateMapSelection(bakeryLat, bakeryLng);
+  }
 
-    initDeliveryMap();
+  initDeliveryMap();
 </script>
 
 <script th:src="@{/js/script.js}"></script>
@@ -196,41 +196,41 @@
 
 <!-- Sweet Crumbs Footer -->
 <footer class="site-footer">
-    <div class="footer-main">
-        <div class="footer-column footer-brand">
-            <p>Sweet Crumbs Bakery</p>
-            <p>Negombo, Sri Lanka</p>
-            <p>Contact Us / +94 70 000 0000</p>
-        </div>
-
-
-        <div class="footer-column footer-social">
-            <h3>Follow Us</h3>
-            <div class="social-icons">
-                <a href="#" aria-label="WhatsApp" title="WhatsApp">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12.04 2C6.57 2 2.12 6.45 2.12 11.92c0 1.75.46 3.45 1.33 4.95L2 22l5.25-1.38a9.86 9.86 0 0 0 4.79 1.22h.01c5.47 0 9.92-4.45 9.92-9.92C21.97 6.45 17.52 2 12.04 2Zm0 18.16h-.01a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.12.82.83-3.04-.2-.31a8.22 8.22 0 0 1-1.26-4.39c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 5.82 2.42 8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.24-8.24 8.24Zm4.52-6.17c-.25-.12-1.47-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.78.96-.14.17-.29.19-.54.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.02 2.57c.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.14-1.18-.06-.11-.23-.17-.48-.29Z"/>
-                    </svg>
-                </a>
-                <a href="#" aria-label="Instagram" title="Instagram">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2Zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8Zm9.45 1.55a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4ZM12 7.15A4.85 4.85 0 1 1 12 16.85 4.85 4.85 0 0 1 12 7.15Zm0 2A2.85 2.85 0 1 0 12 14.85 2.85 2.85 0 0 0 12 9.15Z"/>
-                    </svg>
-                </a>
-                <a href="#" aria-label="Facebook" title="Facebook">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M14 8.3V6.75c0-.75.5-.93.86-.93H17V2.12L14.03 2.1c-3.3 0-4.05 2.47-4.05 4.05V8.3H7.4v3.8h2.58V22h4.02v-9.9h3.34l.44-3.8H14Z"/>
-                    </svg>
-                </a>
-            </div>
-        </div>
+  <div class="footer-main">
+    <div class="footer-column footer-brand">
+      <p>Sweet Crumbs Bakery</p>
+      <p>Negombo, Sri Lanka</p>
+      <p>Contact Us / +94 70 000 0000</p>
     </div>
 
-    <div class="footer-bottom">
-        <span>©2026 Sweet Crumbs Bakery</span>
-        <a href="#">Privacy Policy</a>
-        <a href="#">Site by WD 87</a>
+
+    <div class="footer-column footer-social">
+      <h3>Follow Us</h3>
+      <div class="social-icons">
+        <a href="#" aria-label="WhatsApp" title="WhatsApp">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12.04 2C6.57 2 2.12 6.45 2.12 11.92c0 1.75.46 3.45 1.33 4.95L2 22l5.25-1.38a9.86 9.86 0 0 0 4.79 1.22h.01c5.47 0 9.92-4.45 9.92-9.92C21.97 6.45 17.52 2 12.04 2Zm0 18.16h-.01a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.12.82.83-3.04-.2-.31a8.22 8.22 0 0 1-1.26-4.39c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 5.82 2.42 8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.24-8.24 8.24Zm4.52-6.17c-.25-.12-1.47-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.78.96-.14.17-.29.19-.54.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.02 2.57c.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.14-1.18-.06-.11-.23-.17-.48-.29Z"/>
+          </svg>
+        </a>
+        <a href="#" aria-label="Instagram" title="Instagram">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2Zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8Zm9.45 1.55a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4ZM12 7.15A4.85 4.85 0 1 1 12 16.85 4.85 4.85 0 0 1 12 7.15Zm0 2A2.85 2.85 0 1 0 12 14.85 2.85 2.85 0 0 0 12 9.15Z"/>
+          </svg>
+        </a>
+        <a href="#" aria-label="Facebook" title="Facebook">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 8.3V6.75c0-.75.5-.93.86-.93H17V2.12L14.03 2.1c-3.3 0-4.05 2.47-4.05 4.05V8.3H7.4v3.8h2.58V22h4.02v-9.9h3.34l.44-3.8H14Z"/>
+          </svg>
+        </a>
+      </div>
     </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>©2026 Sweet Crumbs Bakery</span>
+    <a href="#">Privacy Policy</a>
+    <a href="#">Site by WD 87</a>
+  </div>
 </footer>
 
 </body>
