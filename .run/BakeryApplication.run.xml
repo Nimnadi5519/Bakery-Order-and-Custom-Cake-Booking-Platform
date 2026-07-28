@@ -1,0 +1,13 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="BakeryApplication" type="Application" factoryName="Application">
+    <envs>
+      <env name="MAIL_USERNAME" value="sweetcrumbs39@gmail.com" />
+      <env name="MAIL_PASSWORD" value="qegninrtphnusegn" />
+    </envs>
+    <option name="MAIN_CLASS_NAME" value="com.example.bakeryproject.BakeryProjectApplication" />
+    <module name="BakeryProject" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

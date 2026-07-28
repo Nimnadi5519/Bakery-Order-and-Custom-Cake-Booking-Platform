@@ -26,16 +26,104 @@ document.addEventListener("DOMContentLoaded", function () {
 // ===============================
 
 function confirmDeleteAction() {
-    const deleteButtons = document.querySelectorAll(".delete");
+    const modal = document.createElement("div");
+    modal.className = "site-confirm-overlay";
+    modal.setAttribute("aria-hidden", "true");
+    modal.innerHTML = `
+        <div class="site-confirm-box" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+            <div class="site-confirm-icon">!</div>
+            <h3 id="confirmTitle">Confirm Action</h3>
+            <p id="confirmMessage">Are you sure?</p>
+            <div class="site-confirm-actions">
+                <button type="button" class="site-confirm-cancel">Cancel</button>
+                <button type="button" class="site-confirm-delete-now">Confirm</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
 
-    deleteButtons.forEach(function (button) {
-        button.addEventListener("click", function (event) {
-            const confirmDelete = confirm("Are you sure you want to delete this record?");
+    const title = modal.querySelector("#confirmTitle");
+    const message = modal.querySelector("#confirmMessage");
+    const cancelButton = modal.querySelector(".site-confirm-cancel");
+    const confirmButton = modal.querySelector(".site-confirm-delete-now");
+    let pendingDeleteUrl = "";
+    let pendingForm = null;
 
-            if (!confirmDelete) {
-                event.preventDefault();
-            }
+    function openModal(options) {
+        pendingDeleteUrl = options.url || "";
+        pendingForm = options.form || null;
+        title.textContent = options.title || "Confirm Action";
+        message.textContent = options.message || "Are you sure?";
+        confirmButton.textContent = options.confirmText || "Confirm";
+        confirmButton.classList.toggle("danger-confirm", options.danger !== false);
+        modal.setAttribute("aria-hidden", "false");
+        document.body.classList.add("confirm-open");
+        modal.classList.add("show-confirm");
+        confirmButton.focus();
+    }
+
+    function closeModal() {
+        pendingDeleteUrl = "";
+        pendingForm = null;
+        modal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("confirm-open");
+        modal.classList.remove("show-confirm");
+        confirmButton.disabled = false;
+    }
+
+    document.addEventListener("click", function (event) {
+        const deleteLink = event.target.closest("a.delete, a.delete-small, a.action-btn.delete");
+
+        if (!deleteLink) return;
+
+        const deleteUrl = deleteLink.getAttribute("href");
+        if (!deleteUrl || deleteUrl.trim() === "" || deleteUrl === "#") return;
+
+        event.preventDefault();
+        openModal({
+            url: deleteUrl,
+            title: "Delete Record?",
+            message: "Are you sure you want to delete this record? This action cannot be undone.",
+            confirmText: "Delete",
+            danger: true
         });
+    });
+
+    document.addEventListener("submit", function (event) {
+        const form = event.target.closest("form.confirm-form");
+        if (!form || form.dataset.confirmed === "true") return;
+
+        event.preventDefault();
+        openModal({
+            form: form,
+            title: "Send Request?",
+            message: form.getAttribute("data-confirm-message") || "Send cancel request to admin?",
+            confirmText: "Send",
+            danger: false
+        });
+    });
+
+    cancelButton.addEventListener("click", closeModal);
+
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) closeModal();
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && modal.classList.contains("show-confirm")) closeModal();
+    });
+
+    confirmButton.addEventListener("click", function () {
+        confirmButton.disabled = true;
+        confirmButton.textContent = "Processing...";
+        if (pendingDeleteUrl) {
+            window.location.assign(pendingDeleteUrl);
+        } else if (pendingForm) {
+            pendingForm.dataset.confirmed = "true";
+            pendingForm.submit();
+        } else {
+            closeModal();
+        }
     });
 }
 

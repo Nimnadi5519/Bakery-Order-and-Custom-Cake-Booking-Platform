@@ -1,0 +1,16 @@
+<!DOCTYPE html><html xmlns:th="http://www.thymeleaf.org"><head><title>Notifications</title><link rel="stylesheet" th:href="@{/css/style.css}"></head><body><nav class="navbar"><div class="logo">Sweet Crumbs</div><div><a href="/admin/dashboard">Dashboard</a><div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a></div></nav><div class="table-container"><h2>Customer Notifications</h2><table><tr><th>Date</th><th>Customer</th><th>Order ID</th><th>Message</th><th>Status</th></tr><tr th:each="n:${notifications}"><td th:text="${n.dateTime}"></td><td th:text="${n.customerName}"></td><td th:text="${n.orderId}"></td><td th:text="${n.message}"></td><td th:text="${n.status}"></td></tr></table></div></body></html>

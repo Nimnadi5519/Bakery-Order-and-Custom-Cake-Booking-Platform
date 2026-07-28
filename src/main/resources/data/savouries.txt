@@ -1,0 +1,8 @@
+S001,Cheese & Ham Croissant,Pastries,790.0,23,/uploads/items/S001_1782470104873.jpg
+S002,Chicken Sandwich,Sandwiches,250.0,30,/uploads/items/S002_1782472023955.jpg
+S003,Garlic Bread,Sandwiches,320.0,40,/uploads/items/S003_1782472181019.jpg
+S004,Vegetable puff,Pastries,340.0,40,/uploads/items/S004_1782472595438.jpg
+S005,Smoked Chicken Roll,Rolls,240.0,0,/uploads/items/S005_1782470190989.jpg
+S006,Hot Dog,Rolls,300.0,10,/uploads/items/S006_1782470272338.jpg
+S007,Chicken Puff,Pastries,280.0,60,/uploads/items/S007_1782470348656.jpg
+S008,Cheese Sandwich,Sandwiches,320.0,50,/uploads/items/S008_1782470516878.jpg

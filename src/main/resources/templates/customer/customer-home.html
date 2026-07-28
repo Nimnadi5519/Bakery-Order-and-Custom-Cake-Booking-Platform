@@ -1,10 +1,177 @@
 <!DOCTYPE html>
-<html lang="en">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>Title</title>
+    <title>Customer Home - Sweet Crumbs</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+
+<nav class="shop-navbar">
+    <div class="shop-logo">Sweet Crumbs</div>
+
+    <div class="shop-menu">
+        <a href="/customer-home">Home</a>
+        <a href="/items">Items</a>
+        <a href="/products/list">Cakes</a>
+        <a href="/savouries/list">Savouries</a>
+        <a href="/sweets/list">Sweets</a>
+        <a href="/custom-bookings/new">Custom Cake</a>
+        <a href="/orders/my-orders">My Orders</a>
+        <a href="/reviews/add">Reviews</a>
+        <a href="/notifications/my">Notifications</a>
+        <a class="cart-nav-btn" href="/cart">
+            <span class="cart-icon">🛒</span>
+            Cart
+            <span class="cart-count" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
+        </a>
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a>
+    </div>
+</nav>
+
+<section class="shop-hero">
+    <div class="shop-hero-content">
+        <p class="small-title">Welcome To Sweet Crumbs</p>
+        <h1>Order Fresh Cakes, Savouries & Sweets </h1>
+        <p>View bakery items, place orders, book custom cakes, and share your feedback.</p>
+    </div>
+</section>
+
+<section class="shop-intro-section">
+    <div class="intro-copy">
+        <p class="small-title dark-title">Our Story</p>
+        <h2>Welcome to sweet crumbs bakery made for every celebration.</h2>
+        <p>We create freshly baked cakes, savouries, sweets and custom creations made for every celebration and sweet moment. Choose your favourite item, place an order, or book a delicious item in just a few clicks.</p>
+
+        <div class="intro-stats">
+            <div>
+                <strong class="count-up" data-count="25">0</strong>
+                <span>Cake designs</span>
+            </div>
+            <div>
+                <strong class="count-up" data-count="24">0</strong>
+                <span>Hour booking</span>
+            </div>
+            <div>
+                <strong class="count-up" data-count="40">0</strong>
+                <span>Fresh taste</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="intro-visual">
+        <img src="/images/cake-default.jpg" alt="Sweet Crumbs Bakery Cake">
+    </div>
+</section>
+
+<section id="shop-items" class="item-showcase-section">
+    <div class="section-header center-header">
+        <div>
+            <p class="small-title dark-title">Bakery Items</p>
+            <h2>Popular Items In Our Bakery</h2>
+        </div>
+    </div>
+
+    <div class="item-showcase-grid">
+        <a href="/products/list" class="showcase-item">
+            <span class="item-icon">🎂</span>
+            <h3>In-store Cakes</h3>
+            <p>Beautifully designed cakes, freshly baked to make every party, celebration and surprise extra special.</p>
+        </a>
+
+        <a href="/savouries/list" class="showcase-item">
+            <span class="item-icon">🥐</span>
+            <h3>Savouries</h3>
+            <p>Crispy bites, savory fillings, and freshly baked flavors made to satisfy every craving.</p>
+        </a>
+
+        <a href="/custom-bookings/new" class="showcase-item">
+            <span class="item-icon">🍰</span>
+            <h3>Custom Cakes</h3>
+            <p>Send your design idea and book a cake made only for you.</p>
+        </a>
+
+        <a href="/sweets/list" class="showcase-item">
+            <span class="item-icon">🍪</span>
+            <h3>Sweets</h3>
+            <p>Donuts, brownies, cookies, cupcakes and sweet treats.</p>
+        </a>
+    </div>
+</section>
+
+<section class="category-section">
+    <h2>What Would You Like To Do?</h2>
+
+    <div class="dashboard-grid">
+        <a href="/items" class="dashboard-card">View Items</a>
+        <a href="/products/list" class="dashboard-card">View Cakes</a>
+        <a href="/savouries/list" class="dashboard-card">View Savouries</a>
+        <a href="/sweets/list" class="dashboard-card">View Sweets</a>
+        <a href="/orders/place" class="dashboard-card">Place Order</a>
+        <a href="/orders/my-status" class="dashboard-card">Check Order Status</a>
+        <a href="/orders/track" class="dashboard-card">Track My Order</a>
+        <a href="/custom-bookings/new" class="dashboard-card">Book Custom Cake</a>
+        <a href="/my-bookings" class="dashboard-card">My Custom Bookings</a>
+        <a href="/reviews/list" class="dashboard-card">View Reviews</a>
+        <a href="/notifications/my" class="dashboard-card">My Notifications</a>
+    </div>
+</section>
+
+<script th:src="@{/js/script.js}"></script>
+
+
+<!-- Sweet Crumbs Footer -->
+<footer class="site-footer">
+    <div class="footer-main">
+        <div class="footer-column footer-brand">
+            <p>Sweet Crumbs Bakery</p>
+            <p>Negombo, Sri Lanka</p>
+            <p>Contact Us / +94 70 000 0000</p>
+        </div>
+
+
+        <div class="footer-column footer-social">
+            <h3>Follow Us</h3>
+            <div class="social-icons">
+                <a href="#" aria-label="WhatsApp" title="WhatsApp">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12.04 2C6.57 2 2.12 6.45 2.12 11.92c0 1.75.46 3.45 1.33 4.95L2 22l5.25-1.38a9.86 9.86 0 0 0 4.79 1.22h.01c5.47 0 9.92-4.45 9.92-9.92C21.97 6.45 17.52 2 12.04 2Zm0 18.16h-.01a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.12.82.83-3.04-.2-.31a8.22 8.22 0 0 1-1.26-4.39c0-4.54 3.7-8.24 8.25-8.24a8.2 8.2 0 0 1 5.82 2.42 8.18 8.18 0 0 1 2.41 5.82c0 4.54-3.7 8.24-8.24 8.24Zm4.52-6.17c-.25-.12-1.47-.72-1.69-.8-.23-.08-.39-.12-.56.12-.16.25-.64.8-.78.96-.14.17-.29.19-.54.06-.25-.12-1.04-.38-1.98-1.22-.73-.65-1.23-1.46-1.37-1.71-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07s.89 2.4 1.02 2.57c.12.17 1.75 2.67 4.24 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.08.14-1.18-.06-.11-.23-.17-.48-.29Z"/>
+                    </svg>
+                </a>
+                <a href="#" aria-label="Instagram" title="Instagram">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2Zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8Zm9.45 1.55a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4ZM12 7.15A4.85 4.85 0 1 1 12 16.85 4.85 4.85 0 0 1 12 7.15Zm0 2A2.85 2.85 0 1 0 12 14.85 2.85 2.85 0 0 0 12 9.15Z"/>
+                    </svg>
+                </a>
+                <a href="#" aria-label="Facebook" title="Facebook">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 8.3V6.75c0-.75.5-.93.86-.93H17V2.12L14.03 2.1c-3.3 0-4.05 2.47-4.05 4.05V8.3H7.4v3.8h2.58V22h4.02v-9.9h3.34l.44-3.8H14Z"/>
+                    </svg>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <span>©2026 Sweet Crumbs Bakery</span>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Site by WD 87</a>
+    </div>
+</footer>
 
 </body>
 </html>

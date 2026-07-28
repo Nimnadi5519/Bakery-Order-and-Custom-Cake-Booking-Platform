@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Live Delivery Tracking</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<script th:src="@{/js/script.js}"></script>
+
+<nav class="shop-navbar">
+    <div class="shop-logo">Sweet Crumbs</div>
+    <div class="shop-menu">
+        <a href="/customer-home">Home</a>
+        <a href="/items">Items</a>
+        <a href="/orders/my-orders">My Orders</a>
+        <a href="/orders/track">Track Order</a>
+        <a class="cart-nav-btn" href="/cart">
+            <span class="cart-icon">🛒</span>
+            Cart
+            <span class="cart-count" th:text="${session.cartCount != null ? session.cartCount : 0}">0</span>
+        </a>
+        <div class="profile-menu" th:if="${session.role == 'CUSTOMER'}">
+            <button type="button" class="profile-trigger" aria-label="Open profile menu">
+                <span class="profile-avatar" th:text="${session.customerName != null ? #strings.toUpperCase(#strings.substring(session.customerName,0,1)) : 'U'}">U</span>
+            </button>
+            <div class="profile-dropdown">
+                <div class="profile-dropdown-head">
+                    <strong th:text="${session.customerName != null ? session.customerName : 'Customer'}">Customer</strong>
+                    <span th:text="${session.username != null ? session.username : 'customer@email.com'}">customer@email.com</span>
+                </div>
+                <a href="/customers/profile">My Profile</a>
+                <a href="/orders/my-orders">My Orders</a>
+                <a href="/notifications/my">Notifications</a>
+                <a href="/logout" class="profile-logout">Logout</a>
+            </div>
+        </div>
+        <a th:if="${session.role != 'CUSTOMER'}" href="/logout">Logout</a>
+    </div>
+</nav>
+
+<div class="table-container live-delivery-page">
+    <h2>Live Delivery Location</h2>
+
+    <div th:if="${error}" class="status-message error-box" th:text="${error}"></div>
+
+    <div th:if="${order != null}" class="tracking-card" th:attr="data-order-id=${order.orderId}">
+        <div class="tracking-header">
+            <div>
+                <p class="small-title dark-title">Delivery Tracking</p>
+                <h3 th:text="${order.cakeName}">Item Name</h3>
+                <p><strong>Order ID:</strong> <span th:text="${order.orderId}"></span></p>
+                <p><strong>Status:</strong> <span id="liveStatus" class="status-pill" th:text="${order.status}">Out for Delivery</span></p>
+            </div>
+            <div class="tracking-status-box">
+                <p><strong>Location Note:</strong> <span id="liveNote" th:text="${order.deliveryLocationNote != null && !order.deliveryLocationNote.isEmpty() ? order.deliveryLocationNote : 'No note added yet'}"></span></p>
+                <p><strong>Last Updated:</strong> <span id="liveUpdatedAt" th:text="${order.deliveryLocationUpdatedAt != null && !order.deliveryLocationUpdatedAt.isEmpty() ? order.deliveryLocationUpdatedAt : 'Waiting for driver/admin update'}"></span></p>
+                <p class="tracking-help">This page checks for new location updates automatically.</p>
+            </div>
+        </div>
+
+        <div id="noLocationBox" th:if="${!order.hasLiveDeliveryLocation()}" class="status-message">
+            Delivery location is not available yet. Please check again after admin/driver updates the location.
+        </div>
+
+        <iframe id="deliveryMap" class="delivery-map-frame" th:if="${order.hasLiveDeliveryLocation()}" th:src="${order.mapEmbedUrl}" loading="lazy"></iframe>
+
+        <div class="live-map-actions">
+            <a id="openGoogleMap" th:href="${order.googleMapsUrl}" target="_blank" class="primary-btn">Open in Google Maps</a>
+            <a th:href="@{/orders/track/{id}(id=${order.orderId})}" class="secondary-btn">Back to Order Tracking</a>
+        </div>
+    </div>
+</div>
+
+<script th:if="${order != null}" th:inline="javascript">
+const orderId = /*[[${order.orderId}]]*/ '';
+const mapFrame = document.getElementById('deliveryMap');
+const statusBox = document.getElementById('liveStatus');
+const noteBox = document.getElementById('liveNote');
+const updatedAtBox = document.getElementById('liveUpdatedAt');
+const openGoogleMap = document.getElementById('openGoogleMap');
+
+async function refreshLiveLocation() {
+    try {
+        const response = await fetch('/orders/live-location/' + orderId);
+        const data = await response.json();
+        if (!data.allowed) {
+            return;
+        }
+        statusBox.textContent = data.status || 'Pending';
+        noteBox.textContent = data.note || 'No note added yet';
+        updatedAtBox.textContent = data.updatedAt || 'Waiting for driver/admin update';
+        if (data.hasLocation && data.mapUrl) {
+            let frame = document.getElementById('deliveryMap');
+            const noLocation = document.getElementById('noLocationBox');
+            if (noLocation) {
+                noLocation.style.display = 'none';
+            }
+            if (!frame) {
+                frame = document.createElement('iframe');
+                frame.id = 'deliveryMap';
+                frame.className = 'delivery-map-frame';
+                frame.loading = 'lazy';
+                document.querySelector('.live-map-actions').before(frame);
+            }
+            if (frame.src !== data.mapUrl) {
+                frame.src = data.mapUrl;
+            }
+            openGoogleMap.href = data.googleMapsUrl || '#';
+        }
+    } catch (e) {
+        console.log('Live location refresh failed', e);
+    }
+}
+
+setInterval(refreshLiveLocation, 15000);
+</script>
+
+<footer class="site-footer">
+    <div class="footer-bottom">
+        <span>©2026 Sweet Crumbs Bakery</span>
+        <a href="#">Site by WD 87</a>
+    </div>
+</footer>
+</body>
+</html>
